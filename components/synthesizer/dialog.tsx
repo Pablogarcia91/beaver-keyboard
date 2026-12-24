@@ -17,13 +17,19 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // Start on the dialog itself: screen readers say its name, and the close
+      // button isn't ringed as if someone had tabbed to it.
+      dialog.focus();
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
   return (
     <dialog
       ref={ref}
+      tabIndex={-1}
       className="dialog"
       aria-label={title}
       // Also fires when we close it ourselves; only Escape is news.

@@ -25,9 +25,11 @@ export function Segmented<T extends string>({
   const tabs = kind === 'tabs';
   const root = useRef<HTMLDivElement>(null);
 
-  // The marker glides when the choice changes...
+  // The marker glides when someone changes the choice. Before any input, a change
+  // is only the saved state arriving on load, so it goes straight there...
   useLayoutEffect(() => {
-    if (root.current) placeMarker(root.current, 'ready' in root.current.dataset);
+    const touched = 'input' in document.documentElement.dataset;
+    if (root.current) placeMarker(root.current, touched && 'ready' in root.current.dataset);
   }, [value]);
 
   // ...and jumps when the row itself changes size or first becomes visible.

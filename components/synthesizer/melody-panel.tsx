@@ -46,7 +46,7 @@ export function MelodyPanel() {
           options={LENGTHS}
           onChange={(length) => setMelodyLength(Number(length))}
         />
-        <p className="panel-note">{melody.notes.length ? '' : 'Click the grid to add notes.'}</p>
+        <p className="panel-note roll-hint">{melody.notes.length ? '' : 'Tap the grid to add notes.'}</p>
         <span className="spacer" />
         <button type="button" className="text-button" onClick={clearMelody}>
           Clear

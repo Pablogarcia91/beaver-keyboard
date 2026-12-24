@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Beaver Keyboard
 
-## Getting Started
+A small synthesizer for the browser, inspired by the OP-1: two octaves of keys, a drum
+machine, a melody editor, a looper, and a beaver who listens.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open <http://localhost:3000>. `npm run build`, `npm run lint` and `npm test` do what
+they say.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What it does
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Three levels.** Basic has pads, beats and keys. Intermediate adds the drum grid and
+  melodies. Expert adds recording, sound design and swing.
+- **Loops** record what you play by hand, as notes. The beat and the melody keep running
+  underneath and are not part of the take.
+- **Share** copies a link that holds the beat, melody and sound, or downloads a WAV that
+  repeats without a gap.
+- **MIDI keyboards** work in browsers that support Web MIDI.
+- Everything is saved in the browser. There is no server.
 
-## Learn More
+Press <kbd>?</kbd> in the app for the keyboard shortcuts.
 
-To learn more about Next.js, take a look at the following resources:
+## How it is put together
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Where | What |
+| --- | --- |
+| `lib/store.ts`, `lib/actions.ts` | The song and settings, and everything that changes them |
+| `lib/audio/engine.ts` | Voices, drums and effects, shared by live sound and WAV export |
+| `lib/audio/transport.ts` | The one clock that beat, melody and loops follow |
+| `lib/audio/render.ts` | WAV export |
+| `lib/share.ts` | Songs to links and back |
+| `components/synthesizer/` | The interface |
+| `app/globals.css` | All styles, from colour tokens to phone layouts and motion |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Two rules worth keeping:
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Sounds are scheduled on the audio clock, a little ahead of time. Never start one from a
+  timer or a render.
+- Keys, pads, steps and keyboard shortcuts respond without animation. Other motion stays
+  at 250ms or less.
