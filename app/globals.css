@@ -1,304 +1,1946 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-
-@custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
-
-  /* OP-1 accent colors (theme-aware) */
-  --color-op1-orange: var(--op1-orange);
-  --color-op1-green: var(--op1-green);
-  --color-op1-blue: var(--op1-blue);
-  --color-op1-white: var(--op1-white);
-  --color-op1-red: var(--op1-red);
-  --color-op1-chassis: var(--op1-chassis);
-  --color-op1-chassis-light: var(--op1-chassis-light);
-  --color-op1-screen: #0a0a0a;
-
-  /* Theme-aware device colors */
-  --color-device-border: var(--device-border);
-  --color-device-divider: var(--device-divider);
-  --color-device-text-dim: var(--device-text-dim);
-  --color-device-text-muted: var(--device-text-muted);
-  --color-device-step-bg: var(--device-step-bg);
-  --color-device-step-beat: var(--device-step-beat);
 }
 
-/* Light mode (default) */
+/* ── Tokens ─────────────────────────────────────────────────────────────── */
+
 :root {
-  --radius: 0.625rem;
-  --background: #f5f5f0;
-  --foreground: #1a1a1a;
-  --card: #e8e8e0;
-  --card-foreground: #1a1a1a;
-  --popover: #e8e8e0;
-  --popover-foreground: #1a1a1a;
-  --primary: #1a1a1a;
-  --primary-foreground: #f5f5f0;
-  --secondary: #e0e0d8;
-  --secondary-foreground: #1a1a1a;
-  --muted: #e0e0d8;
-  --muted-foreground: #444;
-  --accent: #e0e0d8;
-  --accent-foreground: #1a1a1a;
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: rgba(0, 0, 0, 0.15);
-  --input: rgba(0, 0, 0, 0.10);
-  --ring: #777;
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: #e8e8e0;
-  --sidebar-foreground: #1a1a1a;
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: #f5f5f0;
-  --sidebar-accent: #e0e0d8;
-  --sidebar-accent-foreground: #1a1a1a;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
-  --sidebar-ring: #999;
+  color-scheme: light;
+  --page: #d5d9dc;
+  --chassis: #eef0f1;
+  --well: #dde1e4;
+  --step: #cdd2d6;
+  --step-beat: #c0c6cb;
+  --cap: #ffffff;
+  --cap-edge: #b9bfc4;
+  --line: #c6cbd0;
+  --ink: #15171a;
+  --ink-2: #484e55;
+  --key-white: #ffffff;
+  --key-black: #2a2d31;
+  --key-black-ink: #e6e8ea;
 
-  /* OP-1 accent colors - light (darker for contrast on light bg) */
-  --op1-orange: #D4551A;
-  --op1-green: #2E9E50;
-  --op1-blue: #2B7EC2;
-  --op1-white: #555;
-  --op1-red: #D03030;
+  /* The four encoders. Each one is also the colour of what it moves on screen. */
+  --blue: #2c6bdf;
+  --green: #17925a;
+  --white: #474d54;
+  --orange: #e8501c;
+  --on-color: #ffffff;
+  --red: #d32f2f;
 
-  /* Device theme vars - light (darkened for accessibility) */
-  --op1-chassis: #e8e8e0;
-  --op1-chassis-light: #f0f0e8;
-  --device-border: #999;
-  --device-divider: #aaa;
-  --device-text-dim: #444;
-  --device-text-muted: #333;
-  --device-step-bg: #ccc;
-  --device-step-beat: #bbb;
+  --screen: #0b0c0e;
+  --screen-ink: #f2f2ee;
+  --screen-dim: #9aa1a9;
+
+  --radius: 6px;
+  --panel-height: 14.75rem;
+  --screen-height: 10.75rem;
+  --keys-height: 7.25rem;
+  --whites: 15;
 }
 
-/* Dark mode */
 .dark {
-  --background: oklch(0.1 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+  --page: #0c0d0f;
+  --chassis: #1c1e21;
+  --well: #131517;
+  --step: #2a2d31;
+  --step-beat: #363a3f;
+  --cap: #33373c;
+  --cap-edge: #0d0e10;
+  --line: #34383d;
+  --ink: #eef0f1;
+  --ink-2: #a4abb2;
+  --key-white: #d9dcdf;
+  --key-black: #08090a;
+  --key-black-ink: #b9bfc4;
 
-  /* OP-1 accent colors - dark (bright for dark bg) */
-  --op1-orange: #FF6B35;
-  --op1-green: #4ECB71;
-  --op1-blue: #4DABF7;
-  --op1-white: #E8E8E8;
-  --op1-red: #FF4444;
-
-  /* Device theme vars - dark */
-  --op1-chassis: #1a1a1a;
-  --op1-chassis-light: #2a2a2a;
-  --device-border: #333;
-  --device-divider: #222;
-  --device-text-dim: #555;
-  --device-text-muted: #666;
-  --device-step-bg: #151515;
-  --device-step-beat: #1a1a1a;
+  --blue: #5b9bff;
+  --green: #4fd18b;
+  --white: #f2f2ee;
+  --orange: #ff7a45;
+  --on-color: #101113;
+  --red: #ff5c5c;
 }
 
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
+/* ── Base ───────────────────────────────────────────────────────────────── */
+
+html {
+  background: var(--page);
+}
+
+body {
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+button,
+select {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled),
+select {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Levels are hidden in CSS so the first paint is already right. */
+[data-level='basic'] :is(.lvl-2, .lvl-3),
+[data-level='intermediate'] .lvl-3,
+:is([data-level='intermediate'], [data-level='expert']) .lvl-1-only {
+  display: none;
+}
+
+.compact-only,
+.segmented.halves {
+  display: none;
+}
+
+[data-level='basic'] {
+  --screen-height: 14rem;
+  --panel-height: 9.25rem;
+  --keys-height: 8.75rem;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  align-content: center;
+  width: min(100%, 68rem);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+
+.topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+
+.topbar h1 {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.topbar h1 span {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.topbar-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* ── Controls ───────────────────────────────────────────────────────────── */
+
+.segmented {
+  position: relative;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius);
+  background: var(--well);
+}
+
+.topbar .segmented {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+.segment {
+  position: relative;
+  min-height: 1.75rem;
+  padding: 0 0.75rem;
+  border-radius: 4px;
+  color: var(--ink-2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.segment:is([aria-checked='true'], [aria-selected='true']) {
+  color: var(--ink);
+}
+
+/* Until the marker has been measured, the chosen segment stands in for it. */
+.segment-marker,
+.segmented:not([data-ready]) .segment:is([aria-checked='true'], [aria-selected='true']) {
+  border-radius: 4px;
+  background: var(--cap);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.16);
+}
+
+.segment-marker {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+}
+
+.segmented:not([data-ready]) .segment-marker {
+  display: none;
+}
+
+.text-button,
+.chip {
+  min-height: 1.75rem;
+  padding: 0 0.625rem;
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.text-button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--chassis);
+}
+
+.chip {
+  background: var(--well);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--chassis);
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius);
+  color: var(--ink-2);
+}
+
+.key-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 5.75rem;
+  height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: var(--radius);
+  background: var(--cap);
+  box-shadow: 0 1px 0 1px var(--cap-edge);
+  font-weight: 600;
+}
+
+.key-button.primary,
+.play-button[data-on] {
+  background: var(--ink);
+  color: var(--chassis);
+}
+
+.record-button svg {
+  color: var(--red);
+}
+
+.record-button:is([data-state='on'], [data-state='closing']) {
+  background: var(--red);
+  color: var(--on-color);
+}
+
+.record-button:is([data-state='on'], [data-state='closing']) svg {
+  color: inherit;
+}
+
+.picker {
+  position: relative;
+  display: inline-flex;
+  width: 9.5rem;
+  border-radius: var(--radius);
+  background: var(--well);
+}
+
+.picker select {
+  appearance: none;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0 2.25rem 0 0.75rem;
+  border-radius: inherit;
+  color: var(--ink);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.picker svg {
+  position: absolute;
+  top: calc(50% - 8px);
+  right: 0.625rem;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+
+.picker option {
+  background: var(--chassis);
+  color: var(--ink);
+}
+
+/* Where the browser allows it, the open menu matches too. Phones keep theirs. */
+@supports (appearance: base-select) {
+  @media (hover: hover) and (pointer: fine) {
+    .picker select,
+    .picker ::picker(select) {
+      appearance: base-select;
+    }
+
+    .picker select {
+      display: flex;
+      align-items: center;
+      border: 0;
+      background: none;
+    }
+
+    .picker ::picker-icon {
+      display: none;
+    }
+
+    .picker ::picker(select) {
+      min-width: anchor-size(width);
+      margin-block: 0.25rem;
+      padding: 0.25rem;
+      border: 0;
+      border-radius: 8px;
+      background: var(--chassis);
+      box-shadow:
+        0 0 0 1px var(--line),
+        0 12px 28px -10px rgb(0 0 0 / 0.45);
+    }
+
+    .picker option {
+      min-height: 1.875rem;
+      padding: 0 0.625rem;
+      border-radius: 5px;
+      background: none;
+      font-weight: 500;
+    }
+
+    .picker option::checkmark {
+      order: 1;
+      margin-left: auto;
+    }
+
+    .picker option:is(:hover, :focus-visible) {
+      outline: none;
+      background: var(--ink);
+      color: var(--chassis);
+    }
   }
-  body {
-    @apply bg-background text-foreground;
-  }
 }
 
-/* OP-1 Device Styles */
-.device-frame {
-  background: linear-gradient(135deg,
-    var(--op1-chassis-light) 0%,
-    var(--op1-chassis) 50%,
-    color-mix(in srgb, var(--op1-chassis) 90%, black) 100%
-  );
+/* ── Device ─────────────────────────────────────────────────────────────── */
+
+.device {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.875rem;
+  border-radius: 14px;
+  background: var(--chassis);
   box-shadow:
-    0 25px 50px -12px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    0 0 0 1px rgb(0 0 0 / 0.08),
+    0 18px 40px -18px rgb(0 0 0 / 0.35);
 }
 
-.dark .device-frame {
-  box-shadow:
-    0 25px 50px -12px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+.deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
 }
 
-.oled-screen {
-  background: #000;
-  box-shadow:
-    inset 0 0 20px rgba(0, 0, 0, 0.8),
-    0 0 10px rgba(78, 203, 113, 0.1);
+[data-level='basic'] .deck {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.oled-text {
-  font-family: var(--font-geist-mono);
-  color: #4ECB71;
-  text-shadow: 0 0 8px rgba(78, 203, 113, 0.5);
+/* Four knobs instead of eight, two by two, so the screen gets the difference. */
+[data-level='intermediate'] .deck .sound {
+  align-content: stretch;
 }
 
-.oled-text-dim {
-  font-family: var(--font-geist-mono);
-  color: #4ECB71;
-  opacity: 0.6;
-  text-shadow: 0 0 4px rgba(78, 203, 113, 0.3);
+[data-level='intermediate'] .deck .knob-row {
+  grid-template-columns: repeat(2, 4.75rem);
+  align-content: space-between;
 }
 
-/* Knob styles */
+/* The tour borrows its height from the screen, so nothing gets pushed off. */
+.app:has(.coach) {
+  --coach: 4.25rem;
+}
+
+/* ── Screen ─────────────────────────────────────────────────────────────── */
+
+.screen {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  height: calc(var(--screen-height) - var(--coach, 0rem));
+  padding: 0.625rem 0.875rem 0.75rem;
+  border-radius: 8px;
+  background: var(--screen);
+  color: var(--screen-ink);
+  overflow: hidden;
+}
+
+.screen-canvas {
+  grid-area: 2 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.readout {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-width: 0;
+  height: 2.25rem;
+  white-space: nowrap;
+}
+
+.readout-note {
+  font: 800 1.875rem / 1.1 var(--font-doto), var(--font-mono);
+  letter-spacing: -0.02em;
+}
+
+.readout-info {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--screen-dim);
+  font-size: 0.75rem;
+}
+
+.screen-switch {
+  grid-area: 1 / 2;
+  align-self: start;
+  justify-self: end;
+  min-height: 1.5rem;
+  padding: 0 0.5rem;
+  border-radius: 4px;
+  background: #1f2226;
+  color: var(--screen-dim);
+  font-size: 0.75rem;
+}
+
+.screen-switch:focus-visible {
+  outline-color: var(--screen-ink);
+}
+
+.beaver {
+  grid-area: 2 / 2;
+  align-self: end;
+  aspect-ratio: 132 / 124;
+  height: 100%;
+  min-height: 0;
+}
+
+.beaver[data-awake] .beaver-shut,
+.beaver:not([data-awake]) .beaver-open {
+  display: none;
+}
+
+.beaver:not([data-awake]) .beaver-head {
+  transform: translateY(5px);
+}
+
+/* ── Knobs ──────────────────────────────────────────────────────────────── */
+
+.sound {
+  display: grid;
+  align-content: space-between;
+  height: 100%;
+}
+
+.knob-row {
+  display: grid;
+  grid-template-columns: repeat(4, 4.25rem);
+}
+
 .knob {
-  background: radial-gradient(circle at 35% 35%,
-    var(--op1-chassis-light),
-    var(--op1-chassis)
-  );
+  display: grid;
+  justify-items: center;
+  line-height: 1.2;
+}
+
+.knob-cap {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.25rem;
+  border-radius: 50%;
+  background: var(--fill, var(--cap));
+  color: var(--mark, #fff);
   box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 0 0 1px rgb(0 0 0 / 0.14),
+    0 2px 3px rgb(0 0 0 / 0.22);
+  cursor: ns-resize;
+  touch-action: none;
 }
 
-.dark .knob {
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+.knob[data-color='blue'] { --fill: #2c6bdf; }
+.knob[data-color='green'] { --fill: #17925a; }
+.knob[data-color='white'] { --fill: #fbfbf9; --mark: #15171a; }
+.knob[data-color='orange'] { --fill: #e8501c; }
+.knob[data-color='plain'] { --mark: var(--ink); }
+
+.knob-mark {
+  position: absolute;
+  inset: 0;
+  rotate: var(--turn);
 }
 
-.knob:hover {
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+.knob-mark::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 1.25px);
+  width: 2.5px;
+  height: 0.75rem;
+  border-radius: 2px;
+  background: currentColor;
 }
 
-/* Piano key styles */
-.piano-key-white {
-  background: linear-gradient(to bottom, #ffffff, #f0f0f0);
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.3),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.1);
-  transition: transform 0.05s, background 0.05s, box-shadow 0.05s;
+.knob-label {
+  font-weight: 500;
 }
 
-.piano-key-white:active,
-.piano-key-white.active {
-  background: linear-gradient(to bottom, #e0e0e0, #d0d0d0);
-  transform: translateY(2px);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+.knob-value {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.piano-key-black {
-  background: linear-gradient(to bottom, #2a2a2a, #1a1a1a);
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.5),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-  transition: transform 0.05s, background 0.05s, box-shadow 0.05s;
+/* ── Transport ──────────────────────────────────────────────────────────── */
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1rem;
 }
 
-.piano-key-black:active,
-.piano-key-black.active {
-  background: linear-gradient(to bottom, #333, #222);
-  transform: translateY(1px);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+.play-button + .record-button {
+  margin-left: -0.375rem;
 }
 
-/* Recording pulse animation */
-@keyframes recording-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
+.transport .knob {
+  grid-template-columns: auto 3.25rem;
+  column-gap: 0.625rem;
+  justify-items: start;
 }
 
-.recording-pulse {
-  animation: recording-pulse 1s ease-in-out infinite;
+.transport-knobs {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
 }
 
-/* Status LED */
-.led {
-  box-shadow: 0 0 6px currentColor;
+.transport .knob-cap {
+  grid-row: span 2;
+  width: 2.375rem;
+  height: 2.375rem;
+  margin: 0;
 }
 
-/* Step sequencer step */
-.seq-step {
-  transition: background-color 0.1s, transform 0.1s;
+.transport .knob-label {
+  align-self: end;
 }
 
-.seq-step.active {
-  transform: scale(1.05);
+.stepper {
+  display: flex;
+  align-items: center;
 }
 
-/* Drum pad - Maschine style */
-.drum-pad {
-  transition: transform 0.05s, filter 0.05s, box-shadow 0.05s;
+.stepper-value {
+  display: grid;
+  min-width: 2.75rem;
+  text-align: center;
+  line-height: 1.1;
 }
 
-.drum-pad:hover {
-  filter: brightness(1.15);
+.stepper-number {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.drum-pad:active {
-  transform: scale(0.93);
-  filter: brightness(1.5);
+.stepper-label {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+/* ── Panel ──────────────────────────────────────────────────────────────── */
+
+.panel {
+  position: relative;
+  height: var(--panel-height);
+}
+
+.panel > [role='tabpanel'] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+}
+
+.panel-tabs {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+}
+
+/* Drums are all there is before Expert, so there is nothing to switch. */
+[data-level='intermediate'] .panel-tabs {
+  display: none;
+}
+
+[data-level='expert'] .panel-head {
+  padding-left: 14.5rem;
+}
+
+.chips {
+  display: flex;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.panel-note,
+.empty {
+  color: var(--ink-2);
+}
+
+.empty {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  max-width: 28rem;
+  margin: 0 auto;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Pads */
+
+[data-color='blue'] { --family: var(--blue); }
+[data-color='green'] { --family: var(--green); }
+[data-color='white'] { --family: var(--white); }
+[data-color='orange'] { --family: var(--orange); }
+
+.pads-holder {
+  display: grid;
+  flex: 1;
+}
+
+.pads {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.5rem;
+}
+
+.pad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  width: 100%;
+  border-radius: var(--radius);
+  background: var(--cap);
+  box-shadow: 0 1px 0 1px var(--cap-edge);
+  font-weight: 500;
+  text-align: left;
+  user-select: none;
+}
+
+.pads .pad {
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.pad-key {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.pad:active,
+.pad[data-hit] {
+  background: var(--family);
+  color: var(--on-color);
+}
+
+:is(.pad:active, .pad[data-hit]) .pad-key {
+  color: inherit;
+}
+
+/* Steps */
+
+.steps {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-rows: repeat(8, 1fr);
+  touch-action: none;
+  --head: 6.5rem;
+}
+
+.step-row {
+  display: grid;
+  grid-template-columns: var(--head) repeat(16, 1fr);
+}
+
+.step-head {
+  padding-right: 0.5rem;
+}
+
+.step-row .pad {
+  height: 100%;
+  padding: 0 0.5rem;
+  border: 1.5px solid transparent;
+  border-radius: 4.5px;
+  box-shadow: none;
+  background: var(--well) padding-box;
+  font-size: 0.75rem;
+}
+
+.step-row .pad:is(:active, [data-hit]) {
+  background-color: var(--family);
+}
+
+/* The gap is a clear border, so the whole cell can be clicked. */
+.step {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid transparent;
+  border-radius: 4.5px;
+  background: var(--step) padding-box;
+}
+
+/* The first of every four is darker, so you can count without lines. */
+.step-cell:nth-child(4n + 2) .step {
+  background-color: var(--step-beat);
+}
+
+.step-cell .step[aria-pressed='true'] {
+  background-color: var(--family);
+}
+
+.playhead-track {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.steps .playhead-track {
+  inset: 0 0 0 var(--head);
+}
+
+.playhead {
+  width: calc(100% / var(--shown, var(--count)));
+  height: 100%;
+  opacity: 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+
+.playhead[data-on] {
+  opacity: 1;
+}
+
+/* Piano roll */
+
+.roll {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius);
+  background: var(--well);
+  --row: 1rem;
+}
+
+.roll-names,
+.roll-canvas {
+  position: relative;
+  height: calc(var(--row) * 49);
+}
+
+.roll-names span {
+  position: absolute;
+  right: 0.5rem;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  line-height: var(--row);
+}
+
+/* Fingers scroll up and down; sideways drags belong to the notes. */
+.roll-canvas {
+  cursor: cell;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.roll-canvas:focus-visible {
+  outline-offset: -2px;
+}
+
+.roll-rows {
+  position: absolute;
+  inset: 0;
+}
+
+.roll-rows > div {
+  height: var(--row);
+}
+
+.roll-rows > .is-black {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.roll-rows > .is-c {
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+
+/* A line for every step, and a stronger one for every beat. */
+.roll-rows::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  --step-line: color-mix(in srgb, var(--ink) 9%, transparent);
+  --beat-line: color-mix(in srgb, var(--ink) 24%, transparent);
+  background:
+    linear-gradient(90deg, var(--beat-line) 1px, transparent 1px) 0 0 / calc(400% / var(--steps)) 100%,
+    linear-gradient(90deg, var(--step-line) 1px, transparent 1px) 0 0 / calc(100% / var(--steps)) 100%;
+}
+
+.roll-note {
+  position: absolute;
+  border: 1px solid var(--well);
+  border-radius: 4px;
+  background: var(--blue);
+  cursor: grab;
+}
+
+.roll-note::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(8px, 40%);
+  cursor: ew-resize;
+}
+
+.roll-ghost {
+  position: absolute;
+  border: 1px solid var(--well);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--blue) 45%, transparent);
+  pointer-events: none;
+}
+
+.roll-cursor {
+  position: absolute;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.roll-canvas:focus-visible .roll-cursor {
+  box-shadow: 0 0 0 2px var(--orange);
+}
+
+/* Loops */
+
+.loops {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.loop-slot {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.loop-slot > .loop {
+  min-height: 0;
+  margin-bottom: 0.25rem;
+}
+
+.loop {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  height: 1.875rem;
+}
+
+.loop-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0 0.625rem;
+  border-radius: var(--radius);
+  background: var(--well);
+  font-weight: 500;
+}
+
+.loop-light {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--cap-edge);
+}
+
+.loop-toggle[aria-pressed='true'] .loop-light {
+  background: var(--orange);
+}
+
+.loop-bars {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.loop-picture {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  background: var(--well);
+  fill: var(--blue);
+}
+
+.loop-hit {
+  fill: var(--orange);
+}
+
+.loop:has(.loop-toggle[aria-pressed='false']) .loop-picture {
+  opacity: 0.45;
+}
+
+/* ── Keyboard ───────────────────────────────────────────────────────────── */
+
+.keyboard {
+  --unit: calc(100% / var(--whites));
+  position: relative;
+  height: var(--keys-height);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.key {
+  position: absolute;
+  top: 0;
+  left: calc(var(--i) * var(--unit));
+}
+
+.key-white {
+  width: var(--unit);
+  height: 100%;
+}
+
+/* The key is drawn inside its hit area, so there are no dead gaps to fall in. */
+.key-white::before {
+  content: '';
+  position: absolute;
+  inset: 0 1.5px 2px;
+  border-radius: 3px 3px 6px 6px;
+  background: var(--key-white);
+  box-shadow: 0 1px 0 1px var(--cap-edge);
+}
+
+.key-black {
+  z-index: 1;
+  width: calc(var(--unit) * 0.6);
+  height: 60%;
+  translate: -50% 0;
+  border-radius: 0 0 5px 5px;
+  background: var(--key-black);
+  color: var(--key-black-ink);
+}
+
+.key-label {
+  position: absolute;
+  inset: auto 0 0.5rem;
+  color: #50565d;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.key-black .key-label {
+  color: inherit;
+}
+
+.key-white[data-active]::before,
+.key-black[data-active] {
+  background: var(--orange);
+}
+
+.key[data-active] .key-label {
+  color: var(--on-color);
+}
+
+/* ── Dialogs, tour, notices ─────────────────────────────────────────────── */
+
+.dialog {
+  width: min(27rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  border-radius: 12px;
+  background: var(--chassis);
+  color: var(--ink);
+  font-size: 0.875rem;
+  overscroll-behavior: contain;
+}
+
+.dialog:focus-visible {
+  outline: none;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.dialog-body {
+  padding: 1.25rem;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.dialog-head h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.dialog-text {
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+}
+
+.share-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem 0;
+}
+
+.share-row h3 {
+  font-weight: 600;
+}
+
+.shortcuts + .share-row {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.shortcuts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3125rem 0;
+}
+
+.shortcuts dd {
+  color: var(--ink-2);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.5rem;
+  margin-right: 0.1875rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 4px;
+  background: var(--cap);
+  box-shadow: 0 1px 0 1px var(--cap-edge);
+  font: 500 0.75rem var(--font-sans);
+  text-align: center;
+}
+
+.tips {
+  display: grid;
+  gap: 0.375rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.coach {
+  order: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.625rem 0.75rem 0.625rem 1rem;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--chassis);
+}
+
+.topbar {
+  order: 0;
+}
+
+.device {
+  order: 2;
+}
+
+.coach-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.coach-text {
+  flex: 1;
+}
+
+.coach-text h2 {
+  font-weight: 600;
+}
+
+.coach .text-button {
+  color: inherit;
+}
+
+.coach :focus-visible {
+  outline-color: currentColor;
+}
+
+.for-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .for-touch {
+    display: block;
+  }
+  .for-keys {
+    display: none;
+  }
+}
+
+.notice-area {
+  position: fixed;
+  z-index: 10;
+  inset: 0.75rem 0 auto;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--chassis);
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  pointer-events: auto;
+}
+
+.notice:not(:has(button)) {
+  padding-right: 1rem;
+}
+
+.notice .text-button {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Hover ──────────────────────────────────────────────────────────────── */
+
+/*
+ * One idea throughout: what you can press comes towards you. Quiet controls get a
+ * surface, surfaces get stronger, and the grids show what a click would do.
+ */
+@media (hover: hover) and (pointer: fine) {
+  :is(.text-button, .chip):not([aria-pressed='true']):hover,
+  .icon-button:not(:disabled):hover {
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+    color: var(--ink);
+  }
+
+  .chip:not([aria-pressed='true']):hover,
+  .picker:hover,
+  .loop-toggle:hover {
+    background: color-mix(in srgb, var(--well) 88%, var(--ink));
+  }
+
+  .picker:hover svg {
+    color: var(--ink);
+  }
+
+  .segment:not([aria-checked='true'], [aria-selected='true']):hover {
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    color: var(--ink);
+  }
+
+  .key-button:not(:disabled):hover {
+    background: color-mix(in srgb, var(--cap) 88%, var(--ink));
+  }
+
+  :is(.text-button, .chip)[aria-pressed='true']:hover,
+  .key-button.primary:hover,
+  .play-button[data-on]:hover {
+    background: color-mix(in srgb, var(--ink) 84%, var(--chassis));
+  }
+
+  .record-button:is([data-state='on'], [data-state='closing']):hover {
+    background: color-mix(in srgb, var(--red) 86%, #000);
+  }
+
+  .screen-switch:hover {
+    background: #33383e;
+    color: var(--screen-ink);
+  }
+
+  /* On the dark bars the ink is the background, so lighten with their own text. */
+  :is(.coach, .notice) :is(.text-button, .icon-button):not(:disabled):hover {
+    background: color-mix(in srgb, var(--chassis) 18%, transparent);
+    color: inherit;
+  }
+
+  .knob:hover .knob-cap {
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.14),
+      0 0 0 4px color-mix(in srgb, var(--ink) 16%, transparent),
+      0 2px 3px rgb(0 0 0 / 0.22);
+  }
+
+  .knob:hover .knob-value {
+    color: var(--ink);
+  }
+
+  .pads .pad:not(:active, [data-hit]):hover {
+    background: color-mix(in srgb, var(--cap) 90%, var(--ink));
+  }
+
+  .step-row .pad:not(:active, [data-hit]):hover {
+    background-color: color-mix(in srgb, var(--well) 84%, var(--ink));
+  }
+
+  .step-cell .step:not([aria-pressed='true']):hover {
+    background-color: color-mix(in srgb, var(--family) 45%, var(--step));
+  }
+
+  .step-cell .step[aria-pressed='true']:hover {
+    background-color: color-mix(in srgb, var(--family) 78%, var(--ink));
+  }
+
+  .key-white:not([data-active]):hover::before {
+    background: color-mix(in srgb, var(--key-white) 88%, #15171a);
+  }
+
+  .key-black:not([data-active]):hover {
+    background: color-mix(in srgb, var(--key-black) 80%, #fff);
+  }
+
+  .roll-note:hover {
+    background: color-mix(in srgb, var(--blue) 82%, var(--ink));
+  }
+}
+
+/* Taller windows get more screen and longer keys. */
+@media (min-height: 52rem) {
+  :root {
+    --screen-height: 12.5rem;
+    --panel-height: 16.5rem;
+    --keys-height: 9.5rem;
+  }
+  [data-level='basic'] {
+    --screen-height: 18rem;
+    --panel-height: 10.5rem;
+    --keys-height: 11rem;
+  }
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────── */
+
+/*
+ * Only what is used now and then moves, and never for longer than 250ms. Keys,
+ * pads, steps and the playhead are the instrument: they answer at once.
+ */
+:root {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --quick: 150ms;
+  --slow: 250ms;
+}
+
+:is(.key-button, .text-button, .chip, .icon-button, .segment, .picker, .loop-toggle, .screen-switch) {
+  transition:
+    transform var(--quick) var(--ease),
+    background-color var(--quick) ease,
+    color var(--quick) ease;
+}
+
+.knob-cap {
+  transition: box-shadow var(--quick) ease;
+}
+
+:is(.key-button, .text-button, .chip, .icon-button):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.segment-marker {
+  transition:
+    transform var(--slow) var(--ease),
+    width var(--slow) var(--ease);
+}
+
+.icon-swap {
+  display: grid;
+}
+
+.icon-swap > span {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--quick) var(--ease),
+    transform var(--quick) var(--ease),
+    filter var(--quick) var(--ease);
+}
+
+.icon-swap[data-on] > :first-child,
+.icon-swap:not([data-on]) > :last-child {
+  opacity: 0;
+  transform: scale(0.5);
+  filter: blur(2px);
+}
+
+.stepper-number {
+  transition:
+    opacity var(--quick) var(--ease),
+    transform var(--quick) var(--ease);
+
+  @starting-style {
+    opacity: 0.3;
+    transform: translateY(4px);
+  }
+}
+
+.stepper-number[data-up='false'] {
+  @starting-style {
+    transform: translateY(-4px);
+  }
+}
+
+.panel > [role='tabpanel'] {
+  transition:
+    opacity var(--quick) var(--ease),
+    transform var(--quick) var(--ease);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.dialog {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity var(--quick) var(--ease),
+    transform var(--quick) var(--ease),
+    display var(--quick) allow-discrete,
+    overlay var(--quick) allow-discrete;
+}
+
+.dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--slow);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity var(--quick) ease,
+    display var(--quick) allow-discrete,
+    overlay var(--quick) allow-discrete;
+}
+
+.dialog[open]::backdrop {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.loop-slot {
+  transition:
+    grid-template-rows var(--quick) var(--ease),
+    opacity var(--quick) var(--ease);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.loop-slot[data-leaving] {
+  grid-template-rows: minmax(0, 0fr);
+  overflow: hidden;
+  opacity: 0;
+}
+
+.notice,
+.coach {
+  transition:
+    opacity var(--slow) var(--ease),
+    transform var(--slow) var(--ease);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+.notice[data-leaving] {
+  opacity: 0;
+  transform: translateY(-0.75rem);
+  transition-duration: var(--quick);
+}
+
+.notice-area > .notice {
+  grid-area: 1 / 1;
+}
+
+/* A shortcut is pressed far too often to wait for it. */
+[data-input='keys'] *,
+[data-input='keys'] *::before,
+[data-input='keys'] *::backdrop {
+  transition-duration: 0s !important;
+}
+
+/* Less motion, not none: things still fade, but nothing travels. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::backdrop {
+    transition-property: opacity, color, background-color, display, overlay !important;
+  }
+}
+
+/* ── Narrow windows and tablets ─────────────────────────────────────────── */
+
+@media (max-width: 68rem) {
+  .transport {
+    gap: 0.75rem 0.5rem;
+  }
+
+  .transport .key-button {
+    min-width: 0;
+    padding: 0 0.75rem;
+  }
+
+  .transport .segment {
+    padding: 0 0.5rem;
+  }
+
+  .play-button + .record-button {
+    margin-left: 0;
+  }
+
+  .transport-knobs {
+    gap: 0.25rem;
+  }
+
+  .transport .knob {
+    grid-template-columns: auto 3rem;
+    column-gap: 0.5rem;
+  }
+}
+
+@media (max-width: 52rem) {
+  .transport {
+    flex-wrap: wrap;
+  }
+}
+
+/* ── Phones, either way up ──────────────────────────────────────────────── */
+
+/* Everything fits the window: the open tab gets whatever height is left. */
+@media (max-width: 47.9375rem), (max-height: 30rem) {
+  html {
+    overscroll-behavior: none;
+  }
+
+  .roomy-only,
+  .transport .waves,
+  .transport-knobs {
+    display: none;
+  }
+
+  .compact-only {
+    display: revert;
+  }
+
+  .app {
+    grid-template-rows: auto;
+    grid-auto-rows: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: 100dvh;
+    min-height: 0;
+    padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
+      max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+  }
+
+  .topbar {
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem;
+  }
+
+  .topbar h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .device {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+    padding: 0.5rem;
+  }
+
+  .deck {
+    display: block;
+  }
+
+  .screen {
+    height: clamp(5.5rem, 16dvh, 10rem);
+    padding: 0.375rem 0.625rem 0.5rem;
+  }
+
+  .readout {
+    height: 1.75rem;
+  }
+
+  .readout-note {
+    font-size: 1.375rem;
+  }
+
+  .transport {
+    display: grid;
+    grid-template-columns: auto auto 1fr 1fr;
+    gap: 0.375rem;
+  }
+
+  :is([data-level='basic'], [data-level='intermediate']) .transport {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .key-button {
+    min-width: 0;
+  }
+
+  .transport .key-button {
+    height: 2.75rem;
+    padding: 0 0.9375rem;
+  }
+
+  [data-level='expert'] .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .play-button + .record-button {
+    margin: 0;
+  }
+
+  .stepper {
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  .stepper-value {
+    min-width: 0;
+  }
+
+  .panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: auto;
+    min-height: 0;
+  }
+
+  .panel > [role='tabpanel'] {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .panel-tabs,
+  [data-level='intermediate'] .panel-tabs {
+    position: relative;
+    display: flex;
+  }
+
+  [data-level='basic'] .panel-tabs {
+    display: none;
+  }
+
+  .panel-tabs .segment {
+    flex: 1;
+    padding: 0 0.25rem;
+  }
+
+  :is([data-level='intermediate'], [data-level='expert']) .panel-head {
+    flex-wrap: wrap;
+    padding-left: 0;
+  }
+
+  .panel-note:empty {
+    display: none;
+  }
+
+  /* Over the grid, so that the first note doesn't move it under the finger. */
+  .roll-hint {
+    position: absolute;
+    inset: auto 0 0.75rem;
+    z-index: 1;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .panel-head {
+    flex: none;
+    gap: 0.375rem;
+  }
+
+  .panel-head :is(.segment, .text-button),
+  .topbar .segment {
+    padding: 0 0.5rem;
+  }
+
+  .topbar .text-button {
+    padding: 0 0.375rem;
+  }
+
+  /* Two rows: the kit with Mute, then the beat and what edits it. */
+  .drum-head > .mute {
+    margin-left: auto;
+  }
+
+  .drum-head > :not(.mute, .segmented:first-child) {
+    order: 1;
+  }
+
+  [data-level='basic'] .drum-head {
+    flex-wrap: wrap;
+  }
+
+  .drum-head > .chips {
+    flex-basis: 100%;
+  }
+
+  /* Playing: pads above, one octave below. The other tabs take the whole space. */
+  .device:not([data-panel='keys']) .keyboard {
+    display: none;
+  }
+
+  [data-level='basic'] .device .keyboard {
+    display: block;
+    flex: 4;
+  }
+
+  .keyboard {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  [data-level='basic'] .panel {
+    flex: 1 0 auto;
+  }
+
+  .pads {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .pads .pad {
+    padding: 0.375rem 0.5rem;
+    line-height: 1.2;
+  }
+
+  .steps {
+    --head: 5.25rem;
+  }
+
+  .step-row .pad-key {
+    display: none;
+  }
+
+  .roll {
+    --row: 1.5rem;
+  }
+
+  .loop {
+    grid-template-columns: 8.5rem minmax(0, 1fr) auto auto;
+    gap: 0.375rem;
+    height: 2.75rem;
+  }
+
+  .sound-tab {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+  }
+
+  .sound-tab .sound {
+    gap: 1.25rem;
+    height: auto;
+  }
+
+  .sound-tab .knob-row {
+    grid-template-columns: repeat(4, minmax(4.25rem, 5rem));
+  }
+
+  .sound-tab .knob-cap {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+}
+
+/* The smallest phones: the tour is still offered on the first visit. */
+@media (max-width: 21.5rem) {
+  .topbar .text-button:first-child:not(:only-child) {
+    display: none;
+  }
+}
+
+/* Upright: eight white keys, wide enough for a thumb. */
+@media (max-width: 47.9375rem) and (orientation: portrait) {
+  :root {
+    --whites: 8;
+  }
+
+  .key[data-upper] {
+    display: none;
+  }
+
+  /* Half a bar at a time keeps the squares big enough to tap. */
+  :is([data-level='intermediate'], [data-level='expert']) .segmented.halves {
+    display: inline-flex;
+  }
+
+  .steps {
+    --shown: 8;
+  }
+
+  .step-row {
+    grid-template-columns: var(--head) repeat(8, 1fr);
+  }
+
+  .steps[data-half='0'] .step-cell:nth-child(n + 10),
+  .steps[data-half='1'] .step-cell:nth-child(-n + 9) {
+    display: none;
+  }
+
+  .steps[data-half='1'] .playhead {
+    margin-left: -100%;
+  }
+
+  /* Only four knobs here, so they can be big. */
+  [data-level='intermediate'] .sound-tab .knob-row {
+    grid-template-columns: repeat(2, 8rem);
+    row-gap: 2dvh;
+  }
+
+  [data-level='intermediate'] .sound-tab .knob-cap {
+    width: clamp(3rem, 9.5dvh, 5rem);
+    height: clamp(3rem, 9.5dvh, 5rem);
+  }
+}
+
+/* On its side: no room for the screen, but both octaves and the whole bar fit. */
+@media (max-height: 30rem) {
+  .deck {
+    display: none;
+  }
+
+  .pads {
+    grid-template-columns: repeat(8, 1fr);
+  }
+
+  .pads .pad {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .keyboard {
+    flex: 2;
+  }
+
+  .transport,
+  :is([data-level='basic'], [data-level='intermediate']) .transport {
+    display: flex;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .sound-tab {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-content: space-evenly;
+    justify-content: center;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .sound-tab .sound {
+    display: flex;
+    grid-area: 2 / 1 / auto / span 2;
+    gap: 0;
+  }
+
+  .sound-tab > .lvl-3 {
+    grid-area: 1 / 2;
+  }
+
+  .sound-tab > .segmented {
+    align-self: center;
+    justify-self: start;
+  }
+
+  .sound-tab > .lvl-3 .knob {
+    justify-content: start;
+    grid-template-columns: auto auto;
+    column-gap: 0.625rem;
+    justify-items: start;
+  }
+
+  .sound-tab > .lvl-3 .knob-cap {
+    grid-row: span 2;
+    margin: 0;
+  }
+
+  .sound-tab > .lvl-3 .knob-label {
+    align-self: end;
+  }
+}
+
+/* ── Fingers ────────────────────────────────────────────────────────────── */
+
+@media (hover: none) and (pointer: coarse) {
+  .segment,
+  .text-button,
+  .chip,
+  .picker select {
+    min-height: 2.5rem;
+  }
+
+  .segment {
+    min-width: 2.75rem;
+  }
+
+  .icon-button {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  /* Bigger to the finger than to the eye. */
+  .screen-switch {
+    position: relative;
+  }
+
+  .screen-switch::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem;
+  }
+
+  /* No letters to press, so no letters on the keys. */
+  .key-label,
+  .pad-key {
+    display: none;
+  }
+
+  .device {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Anything smaller makes iOS zoom in when it opens. */
+  .picker select {
+    font-size: 1rem;
+  }
 }

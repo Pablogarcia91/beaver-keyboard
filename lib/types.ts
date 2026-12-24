@@ -1,145 +1,100 @@
-// Difficulty levels
-export type DifficultyLevel = 'basic' | 'intermediate' | 'expert';
+export type Level = 'basic' | 'intermediate' | 'expert';
+export type Wave = 'sine' | 'square' | 'sawtooth' | 'triangle';
 
-// Oscillator types matching Web Audio API
-export type OscillatorType = 'sine' | 'square' | 'sawtooth' | 'triangle';
-
-// ADSR envelope parameters (all in seconds except sustain which is 0-1)
-export interface ADSREnvelope {
-  attack: number;   // 0.001 - 2.0
-  decay: number;    // 0.001 - 2.0
-  sustain: number;  // 0.0 - 1.0
-  release: number;  // 0.001 - 5.0
+/** Seconds, except `sustain` which is a 0-1 level. */
+export interface Envelope {
+  attack: number;
+  decay: number;
+  sustain: number;
+  release: number;
 }
 
-// Effects configuration
-export interface EffectsConfig {
-  reverbMix: number;
-  delayTime: number;
-  delayFeedback: number;
-  delayMix: number;
-  filterFrequency: number;
-  filterResonance: number;
-  filterType: BiquadFilterType;
+export interface Effects {
+  /** Low-pass cutoff in Hz. */
+  cutoff: number;
+  /** Low-pass resonance in dB. */
+  resonance: number;
+  /** Wet amount, 0-1. */
+  delay: number;
+  /** Wet amount, 0-1. */
+  reverb: number;
 }
 
-// Synth state managed by reducer
-export interface SynthState {
-  oscillatorType: OscillatorType;
-  octave: number;
-  envelope: ADSREnvelope;
-  effects: EffectsConfig;
-  masterVolume: number;
-  activeNotes: Set<string>;
+export interface MelodyNote {
+  step: number;
+  midi: number;
+  /** Length in steps (1 = a 16th note). */
+  len: number;
 }
 
-// Actions for synth reducer
-export type SynthAction =
-  | { type: 'SET_OSCILLATOR'; payload: OscillatorType }
-  | { type: 'SET_OCTAVE'; payload: number }
-  | { type: 'SHIFT_OCTAVE'; payload: 1 | -1 }
-  | { type: 'SET_ENVELOPE'; payload: Partial<ADSREnvelope> }
-  | { type: 'SET_EFFECTS'; payload: Partial<EffectsConfig> }
-  | { type: 'SET_VOLUME'; payload: number }
-  | { type: 'NOTE_ON'; payload: string }
-  | { type: 'NOTE_OFF'; payload: string };
-
-// Transport / recording state
-export interface TransportState {
-  isRecording: boolean;
-  isPlaying: boolean;
-  bpm: number;
-  loops: LoopRecording[];
-  activeLoopIndex: number | null;
-  drumKit: string;
-  drumSequence: DrumSequence;
-  drumSequencerPlaying: boolean;
-  melodyPresetId: string | null;
-  melodyPlaying: boolean;
+export interface Melody {
+  /** Pattern length in steps: 16 or 32. */
+  length: number;
+  notes: MelodyNote[];
 }
 
-export type TransportAction =
-  | { type: 'START_RECORDING' }
-  | { type: 'STOP_RECORDING' }
-  | { type: 'ADD_LOOP'; payload: LoopRecording }
-  | { type: 'DELETE_LOOP'; payload: number }
-  | { type: 'SET_ACTIVE_LOOP'; payload: number | null }
-  | { type: 'PLAY_LOOP' }
-  | { type: 'STOP_LOOP' }
-  | { type: 'SET_BPM'; payload: number }
-  | { type: 'SET_DRUM_KIT'; payload: string }
-  | { type: 'TOGGLE_DRUM_STEP'; payload: { instrument: string; step: number } }
-  | { type: 'CLEAR_DRUM_SEQUENCE' }
-  | { type: 'TOGGLE_DRUM_SEQUENCER' }
-  | { type: 'LOAD_DRUM_PRESET'; payload: { kitId: string; bpm: number; pattern: DrumSequence } }
-  | { type: 'SET_MELODY_PRESET'; payload: string | null }
-  | { type: 'TOGGLE_MELODY' };
+/** 8 pads by 16 steps. Rows are pad slots, so a pattern survives a kit change. */
+export type DrumPattern = boolean[][];
 
-export interface LoopRecording {
+export interface DrumInstrument {
   id: string;
   name: string;
-  blob: Blob;
-  url: string;
-  duration: number;
-  createdAt: number;
 }
 
-// Drum sequencer: 16-step grid
-export interface DrumSequence {
-  [instrumentId: string]: boolean[];
-}
-
-// Drum kit definition
 export interface DrumKit {
   id: string;
   name: string;
   instruments: DrumInstrument[];
 }
 
-export interface DrumInstrument {
-  id: string;
-  name: string;
-  color: string;
-}
-
-// Drum preset pattern
 export interface DrumPreset {
   id: string;
   name: string;
   kitId: string;
   bpm: number;
-  pattern: DrumSequence;
+  pattern: DrumPattern;
 }
 
-// Melody note in a sequence (step = 16th note position, duration in steps)
-export interface MelodyNote {
-  step: number;
-  note: string;
-  octave: number;
-  duration: number; // in steps (1 = 16th note, 4 = quarter note)
-}
-
-// Melody preset
-export interface MelodyPreset {
+export interface MelodyPreset extends Melody {
   id: string;
   name: string;
   bpm: number;
-  oscillator: OscillatorType;
-  notes: MelodyNote[];
-  length: number; // total steps in the loop (usually 16 or 32)
+  wave: Wave;
 }
 
-// Key mapping for piano keyboard
-export interface KeyMapping {
-  key: string;
-  note: string;
-  octaveOffset: number;
+/** Something played by hand while recording. `pos` and `len` are in steps. */
+export interface LoopEvent {
+  kind: 'note' | 'drum';
+  /** MIDI note, or pad slot for drums. */
+  value: number;
+  pos: number;
+  len: number;
+  velocity: number;
 }
 
-// Note with computed frequency
-export interface NoteConfig {
-  note: string;
-  octave: number;
-  frequency: number;
-  keyBinding?: string;
+/** A recorded layer. It keeps the sound it was played with. */
+export interface Loop {
+  id: string;
+  name: string;
+  bars: number;
+  events: LoopEvent[];
+  wave: Wave;
+  envelope: Envelope;
+  kitId: string;
+  on: boolean;
+  /** Transport step the loop is aligned to. */
+  anchor: number;
+}
+
+/** Everything the scheduler needs to know to play one step. */
+export interface Playable {
+  drums: DrumPattern;
+  drumsOn: boolean;
+  kitId: string;
+  melody: Melody;
+  melodyOn: boolean;
+  wave: Wave;
+  envelope: Envelope;
+  swing: number;
+  loops: Loop[];
 }

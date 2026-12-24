@@ -1,15 +1,20 @@
 // Synthetic drum sampler - generates drum sounds programmatically via Web Audio API
 
 export class DrumSampler {
-  private ctx: AudioContext;
-  private output: GainNode;
+  private ctx: BaseAudioContext;
+  private output: AudioNode;
+  private noise: AudioBuffer;
+  /** Time the hit being built should sound at. */
+  private at = 0;
 
-  constructor(ctx: AudioContext, output: GainNode) {
+  constructor(ctx: BaseAudioContext, output: AudioNode) {
     this.ctx = ctx;
     this.output = output;
+    this.noise = this.createNoiseBuffer(1.5);
   }
 
-  play(instrumentId: string, kitId: string, velocity: number = 0.8): void {
+  play(instrumentId: string, kitId: string, velocity = 0.8, at = this.ctx.currentTime): void {
+    this.at = at;
     switch (kitId) {
       case '808':
         this.play808(instrumentId, velocity);
@@ -120,7 +125,7 @@ export class DrumSampler {
 
   // 808 Kick: sine wave with frequency sweep from ~150Hz to ~40Hz
   private synthKick808(velocity: number): void {
-    const now = this.ctx.currentTime;
+    const now = this.at;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
 
@@ -139,7 +144,7 @@ export class DrumSampler {
 
   // Acoustic Kick: shorter, punchier
   private synthKickAcoustic(velocity: number): void {
-    const now = this.ctx.currentTime;
+    const now = this.at;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
 
@@ -158,12 +163,11 @@ export class DrumSampler {
 
   // 808 Snare: noise burst + sine tone
   private synthSnare808(velocity: number): void {
-    const now = this.ctx.currentTime;
+    const now = this.at;
 
     // Noise component
-    const noiseBuffer = this.createNoiseBuffer(0.2);
     const noiseSource = this.ctx.createBufferSource();
-    noiseSource.buffer = noiseBuffer;
+    noiseSource.buffer = this.noise;
     const noiseGain = this.ctx.createGain();
     noiseGain.gain.setValueAtTime(velocity * 0.7, now);
     noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
@@ -173,7 +177,7 @@ export class DrumSampler {
     noiseSource.connect(noiseFilter);
     noiseFilter.connect(noiseGain);
     noiseGain.connect(this.output);
-    noiseSource.start(now);
+    this.startNoise(noiseSource, now);
 
     // Tone component
     const osc = this.ctx.createOscillator();
@@ -191,11 +195,10 @@ export class DrumSampler {
 
   // Acoustic Snare
   private synthSnareAcoustic(velocity: number): void {
-    const now = this.ctx.currentTime;
+    const now = this.at;
 
-    const noiseBuffer = this.createNoiseBuffer(0.15);
     const noiseSource = this.ctx.createBufferSource();
-    noiseSource.buffer = noiseBuffer;
+    noiseSource.buffer = this.noise;
     const noiseGain = this.ctx.createGain();
     noiseGain.gain.setValueAtTime(velocity * 0.5, now);
     noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
@@ -206,7 +209,7 @@ export class DrumSampler {
     noiseSource.connect(noiseFilter);
     noiseFilter.connect(noiseGain);
     noiseGain.connect(this.output);
-    noiseSource.start(now);
+    this.startNoise(noiseSource, now);
 
     const osc = this.ctx.createOscillator();
     const oscGain = this.ctx.createGain();
@@ -223,10 +226,9 @@ export class DrumSampler {
 
   // Hi-Hat: filtered noise
   private synthHihat(velocity: number, decay: number): void {
-    const now = this.ctx.currentTime;
-    const noiseBuffer = this.createNoiseBuffer(decay + 0.05);
+    const now = this.at;
     const source = this.ctx.createBufferSource();
-    source.buffer = noiseBuffer;
+    source.buffer = this.noise;
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'highpass';
@@ -239,18 +241,17 @@ export class DrumSampler {
     source.connect(filter);
     filter.connect(gain);
     gain.connect(this.output);
-    source.start(now);
+    this.startNoise(source, now);
   }
 
   // Clap: multiple short noise bursts
   private synthClap(velocity: number): void {
-    const now = this.ctx.currentTime;
+    const now = this.at;
 
     for (let i = 0; i < 3; i++) {
       const offset = i * 0.01;
-      const noiseBuffer = this.createNoiseBuffer(0.03);
-      const source = this.ctx.createBufferSource();
-      source.buffer = noiseBuffer;
+        const source = this.ctx.createBufferSource();
+      source.buffer = this.noise;
 
       const filter = this.ctx.createBiquadFilter();
       filter.type = 'bandpass';
@@ -265,13 +266,12 @@ export class DrumSampler {
       source.connect(filter);
       filter.connect(gain);
       gain.connect(this.output);
-      source.start(now + offset);
+      this.startNoise(source, now + offset);
     }
 
     // Tail
-    const tailBuffer = this.createNoiseBuffer(0.15);
     const tailSource = this.ctx.createBufferSource();
-    tailSource.buffer = tailBuffer;
+    tailSource.buffer = this.noise;
     const tailFilter = this.ctx.createBiquadFilter();
     tailFilter.type = 'bandpass';
     tailFilter.frequency.value = 2500;
@@ -282,12 +282,12 @@ export class DrumSampler {
     tailSource.connect(tailFilter);
     tailFilter.connect(tailGain);
     tailGain.connect(this.output);
-    tailSource.start(now + 0.03);
+    this.startNoise(tailSource, now + 0.03);
   }
 
   // Tom: sine sweep
   private synthTom(velocity: number, freq: number): void {
-    const now = this.ctx.currentTime;
+    const now = this.at;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
 
@@ -306,10 +306,9 @@ export class DrumSampler {
 
   // Ride cymbal
   private synthRide(velocity: number): void {
-    const now = this.ctx.currentTime;
-    const noiseBuffer = this.createNoiseBuffer(0.6);
+    const now = this.at;
     const source = this.ctx.createBufferSource();
-    source.buffer = noiseBuffer;
+    source.buffer = this.noise;
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'bandpass';
@@ -323,15 +322,14 @@ export class DrumSampler {
     source.connect(filter);
     filter.connect(gain);
     gain.connect(this.output);
-    source.start(now);
+    this.startNoise(source, now);
   }
 
   // Crash cymbal
   private synthCrash(velocity: number): void {
-    const now = this.ctx.currentTime;
-    const noiseBuffer = this.createNoiseBuffer(1.2);
+    const now = this.at;
     const source = this.ctx.createBufferSource();
-    source.buffer = noiseBuffer;
+    source.buffer = this.noise;
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'highpass';
@@ -344,12 +342,12 @@ export class DrumSampler {
     source.connect(filter);
     filter.connect(gain);
     gain.connect(this.output);
-    source.start(now);
+    this.startNoise(source, now);
   }
 
   // Rim shot
   private synthRim(velocity: number): void {
-    const now = this.ctx.currentTime;
+    const now = this.at;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
 
@@ -367,7 +365,7 @@ export class DrumSampler {
 
   // Percussion hit
   private synthPerc(velocity: number, freq: number): void {
-    const now = this.ctx.currentTime;
+    const now = this.at;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
 
@@ -386,7 +384,7 @@ export class DrumSampler {
 
   // FX sound
   private synthFx(velocity: number): void {
-    const now = this.ctx.currentTime;
+    const now = this.at;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
 
@@ -401,6 +399,11 @@ export class DrumSampler {
     gain.connect(this.output);
     osc.start(now);
     osc.stop(now + 0.2);
+  }
+
+  /** Start somewhere random in the shared noise so repeated hits don't sound identical. */
+  private startNoise(source: AudioBufferSourceNode, at: number): void {
+    source.start(at, Math.random() * 0.25, 1.25);
   }
 
   private createNoiseBuffer(duration: number): AudioBuffer {
