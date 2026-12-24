@@ -173,132 +173,45 @@
   }
 }
 
-/* OP-1 Device Styles */
-.device-frame {
-  background: linear-gradient(135deg,
-    var(--op1-chassis-light) 0%,
-    var(--op1-chassis) 50%,
-    color-mix(in srgb, var(--op1-chassis) 90%, black) 100%
-  );
-  box-shadow:
-    0 25px 50px -12px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
+/* Levels: hidden in CSS so the first paint is already right */
+[data-level='basic'] :is(.lvl-2, .lvl-3),
+[data-level='intermediate'] .lvl-3,
+:is([data-level='intermediate'], [data-level='expert']) .lvl-1-only { display: none; }
+[hidden] { display: none !important; }
 
-.dark .device-frame {
-  box-shadow:
-    0 25px 50px -12px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-
-.oled-screen {
-  background: #000;
-  box-shadow:
-    inset 0 0 20px rgba(0, 0, 0, 0.8),
-    0 0 10px rgba(78, 203, 113, 0.1);
-}
-
-.oled-text {
-  font-family: var(--font-geist-mono);
-  color: #4ECB71;
-  text-shadow: 0 0 8px rgba(78, 203, 113, 0.5);
-}
-
-.oled-text-dim {
-  font-family: var(--font-geist-mono);
-  color: #4ECB71;
-  opacity: 0.6;
-  text-shadow: 0 0 4px rgba(78, 203, 113, 0.3);
-}
-
-/* Knob styles */
-.knob {
-  background: radial-gradient(circle at 35% 35%,
-    var(--op1-chassis-light),
-    var(--op1-chassis)
-  );
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.dark .knob {
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.knob:hover {
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-/* Piano key styles */
-.piano-key-white {
-  background: linear-gradient(to bottom, #ffffff, #f0f0f0);
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.3),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.1);
-  transition: transform 0.05s, background 0.05s, box-shadow 0.05s;
-}
-
-.piano-key-white:active,
-.piano-key-white.active {
-  background: linear-gradient(to bottom, #e0e0e0, #d0d0d0);
-  transform: translateY(2px);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
-}
-
-.piano-key-black {
-  background: linear-gradient(to bottom, #2a2a2a, #1a1a1a);
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.5),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-  transition: transform 0.05s, background 0.05s, box-shadow 0.05s;
-}
-
-.piano-key-black:active,
-.piano-key-black.active {
-  background: linear-gradient(to bottom, #333, #222);
-  transform: translateY(1px);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
-/* Recording pulse animation */
-@keyframes recording-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
-.recording-pulse {
-  animation: recording-pulse 1s ease-in-out infinite;
-}
-
-/* Status LED */
-.led {
-  box-shadow: 0 0 6px currentColor;
-}
-
-/* Step sequencer step */
-.seq-step {
-  transition: background-color 0.1s, transform 0.1s;
-}
-
-.seq-step.active {
-  transform: scale(1.05);
-}
-
-/* Drum pad - Maschine style */
-.drum-pad {
-  transition: transform 0.05s, filter 0.05s, box-shadow 0.05s;
-}
-
-.drum-pad:hover {
-  filter: brightness(1.15);
-}
-
-.drum-pad:active {
-  transform: scale(0.93);
-  filter: brightness(1.5);
-}
+.app { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+.topbar, .topbar-actions, .transport, .panel-head, .chips, .segmented, .stepper, .knob-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.topbar { justify-content: space-between; margin-bottom: 1rem; }
+.device { display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid var(--device-border); border-radius: 1.5rem; background: var(--op1-chassis); }
+[aria-checked='true'], [aria-selected='true'], [aria-pressed='true'] { color: var(--op1-orange); }
+.screen { position: relative; height: 11rem; background: #000; }
+.screen-canvas { width: 100%; height: 100%; }
+.screen-note { position: absolute; top: 0.5rem; left: 0.75rem; color: #4ecb71; }
+.knob { display: grid; justify-items: center; font-size: 0.75rem; }
+.knob-cap { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1px solid var(--device-border); rotate: var(--turn); touch-action: none; }
+.knob-mark { display: block; width: 2px; height: 0.75rem; margin: 2px auto; background: currentColor; }
+.pads { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.5rem; }
+.pad { height: 3.5rem; width: 100%; border: 1px solid var(--device-border); border-radius: 0.5rem; }
+.pad[data-hit] { background: var(--op1-orange); }
+.steps, .roll-canvas { position: relative; }
+.step-row { display: grid; grid-template-columns: 6rem repeat(16, 1fr); gap: 2px; margin-bottom: 2px; }
+.step-row .pad { height: 1.5rem; font-size: 0.75rem; }
+.step { width: 100%; height: 1.5rem; background: var(--device-step-bg); }
+.step[aria-pressed='true'] { background: var(--op1-orange); }
+.playhead-track { position: absolute; inset: 0; pointer-events: none; }
+.steps .playhead-track { left: 6rem; }
+.playhead { height: 100%; opacity: 0; background: rgb(128 128 128 / 0.35); }
+.playhead[data-on] { opacity: 1; }
+.roll { height: 12rem; overflow-y: auto; }
+.roll-note { position: absolute; background: var(--op1-green); }
+.loop { display: flex; gap: 1rem; }
+.loop-picture { flex: 1; height: 1.5rem; fill: currentColor; }
+.keyboard { position: relative; height: 8rem; touch-action: none; user-select: none; }
+.key { position: absolute; top: 0; }
+.key-white { left: calc(var(--i) * 100% / 15); width: calc(100% / 15); height: 100%; background: #fff; color: #555; border: 1px solid #bbb; }
+.key-black { left: calc((var(--i) - 0.3) * 100% / 15); width: calc(60% / 15); height: 62%; background: #222; color: #ccc; z-index: 1; }
+.key[data-active] { background: var(--op1-orange); }
+.key-label { position: absolute; bottom: 0.5rem; left: 0; right: 0; text-align: center; font-size: 0.75rem; }
+.dialog { margin: auto; padding: 1.5rem; border-radius: 1rem; max-width: 28rem; }
+.coach, .notice { position: fixed; bottom: 1rem; left: 50%; translate: -50%; display: flex; gap: 1rem; padding: 1rem; border: 1px solid; border-radius: 1rem; background: var(--background); }
+.for-touch { display: none; }

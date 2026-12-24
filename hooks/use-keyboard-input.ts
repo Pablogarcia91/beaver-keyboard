@@ -1,133 +1,82 @@
 'use client';
 
-import { useEffect, useRef, useCallback } from 'react';
-import { useSynthContext } from '@/contexts/synth-context';
-import { useTransportContext } from '@/contexts/transport-context';
-import { KEYBOARD_MAP, DRUM_KEY_MAP, DRUM_KITS } from '@/lib/audio/constants';
-import { emitTutorialEvent } from '@/lib/tutorial-events';
+import { useEffect, useEffectEvent } from 'react';
+import { nextWave, setVolume, shiftOctave } from '@/lib/actions';
+import { NOTE_KEYS } from '@/lib/audio/constants';
+import { hitPad, noteOff, noteOn, releaseAll, togglePlay, toggleRecording } from '@/lib/audio/transport';
+import { octaveStart } from '@/lib/music';
+import { getState } from '@/lib/store';
 
-interface UseKeyboardInputOptions {
-  onHelpToggle?: () => void;
-  enabled?: boolean;
-}
+/** Controls that use these keys themselves when focused. */
+const OWNS_KEYS = 'input, textarea, select, [role="slider"], [role="application"], [role="radio"], [role="tab"]';
 
-export function useKeyboardInput({ onHelpToggle, enabled = true }: UseKeyboardInputOptions = {}) {
-  const { state, noteOn, noteOff, cycleOscillator, dispatch, initAudio, setVolume } =
-    useSynthContext();
-  const { state: transportState, playDrumHit } = useTransportContext();
-  const pressedKeys = useRef<Set<string>>(new Set());
-  const stateRef = useRef(state);
-  stateRef.current = state;
-  const transportRef = useRef(transportState);
-  transportRef.current = transportState;
+const matches = (target: EventTarget | null, selector: string) =>
+  target instanceof Element && target.closest(selector) !== null;
 
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      // Ignore if typing in an input
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      ) {
-        return;
-      }
-
-      const key = e.key.toLowerCase();
-
-      // Prevent key repeat
-      if (pressedKeys.current.has(key)) return;
-
-      // Init audio on first interaction
-      initAudio();
-
-      // Check for shortcuts first
-      if (e.key === '?') {
-        e.preventDefault();
-        onHelpToggle?.();
-        emitTutorialEvent('help-toggle');
-        return;
-      }
-
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        cycleOscillator();
-        return;
-      }
-
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        dispatch({ type: 'SHIFT_OCTAVE', payload: -1 });
-        emitTutorialEvent('octave-shift');
-        return;
-      }
-
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        dispatch({ type: 'SHIFT_OCTAVE', payload: 1 });
-        emitTutorialEvent('octave-shift');
-        return;
-      }
-
-      if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setVolume(Math.min(1, stateRef.current.masterVolume + 0.05));
-        return;
-      }
-
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setVolume(Math.max(0, stateRef.current.masterVolume - 0.05));
-        return;
-      }
-
-      // Check for drum pad keys (1-8)
-      const drumIndex = DRUM_KEY_MAP[e.key];
-      if (drumIndex !== undefined) {
-        e.preventDefault();
-        pressedKeys.current.add(key);
-        const kit = DRUM_KITS.find((k) => k.id === transportRef.current.drumKit);
-        if (kit && kit.instruments[drumIndex]) {
-          playDrumHit(kit.instruments[drumIndex].id);
-        }
-        return;
-      }
-
-      // Find note mapping
-      const mapping = KEYBOARD_MAP.find((m) => m.key === key);
-      if (mapping) {
-        e.preventDefault();
-        pressedKeys.current.add(key);
-        const octave = stateRef.current.octave + mapping.octaveOffset;
-        noteOn(mapping.note, octave);
-      }
-    },
-    [initAudio, onHelpToggle, cycleOscillator, dispatch, noteOn, setVolume, playDrumHit]
-  );
-
-  const handleKeyUp = useCallback(
-    (e: KeyboardEvent) => {
-      const key = e.key.toLowerCase();
-      pressedKeys.current.delete(key);
-
-      const mapping = KEYBOARD_MAP.find((m) => m.key === key);
-      if (mapping) {
-        const octave = stateRef.current.octave + mapping.octaveOffset;
-        noteOff(mapping.note, octave);
-      }
-    },
-    [noteOff]
-  );
+/** The computer keyboard as an instrument. Browser shortcuts and Tab are left alone. */
+export function useKeyboardInput(onHelp: () => void) {
+  const help = useEffectEvent(onHelp);
 
   useEffect(() => {
-    if (!enabled) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      // macOS never sends keyup for a key held together with Cmd.
+      if (e.metaKey || e.ctrlKey) return releaseAll();
+      if (e.altKey || e.defaultPrevented) return;
+      if (e.key === '?') {
+        e.preventDefault();
+        return help();
+      }
+      if (document.querySelector('dialog[open]') || matches(e.target, 'input, textarea')) return;
 
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('keyup', handleKeyUp);
+      const semitone = NOTE_KEYS[e.code];
+      if (semitone !== undefined) {
+        e.preventDefault();
+        if (!e.repeat) noteOn(e.code, octaveStart(getState().octave) + semitone);
+        return;
+      }
+      const digit = /^Digit([1-8])$/.exec(e.code);
+      if (digit) {
+        e.preventDefault();
+        if (!e.repeat) hitPad(Number(digit[1]) - 1);
+        return;
+      }
+      if (e.code === 'Space') {
+        // Keep Space for the focused control when someone is navigating by keyboard.
+        if (matches(e.target, 'button:focus-visible, a:focus-visible, [role="application"]')) return;
+        e.preventDefault();
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        if (!e.repeat) togglePlay();
+        return;
+      }
+      if (e.code === 'KeyO' && !e.repeat) return nextWave();
+      if (e.code === 'KeyL' && !e.repeat) return toggleRecording();
 
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('keyup', handleKeyUp);
+      if (matches(e.target, OWNS_KEYS)) return;
+      const arrows: Record<string, () => void> = {
+        ArrowLeft: () => shiftOctave(-1),
+        ArrowRight: () => shiftOctave(1),
+        ArrowUp: () => setVolume(getState().volume + 0.05),
+        ArrowDown: () => setVolume(getState().volume - 0.05),
+      };
+      if (arrows[e.key]) {
+        e.preventDefault();
+        arrows[e.key]();
+      }
     };
-  }, [handleKeyDown, handleKeyUp, enabled]);
+    const onKeyUp = (e: KeyboardEvent) => noteOff(e.code);
+    const onHide = () => {
+      if (document.hidden) releaseAll();
+    };
 
-  return { pressedKeys: pressedKeys.current };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', releaseAll);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', releaseAll);
+      document.removeEventListener('visibilitychange', onHide);
+    };
+  }, []);
 }
