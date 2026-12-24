@@ -15,8 +15,9 @@ they say.
 
 ## What it does
 
-- **Three levels.** Basic has pads, beats and keys. Intermediate adds the drum grid and
-  melodies. Expert adds recording, sound design and swing.
+- **Three levels.** Basic is for playing: pads, beats and keys. Intermediate is for making a
+  beat: the drum grid, waves and tone. Expert is for making a song: melodies, loops, the
+  shape of each note and swing.
 - **Loops** record what you play by hand, as notes. The beat and the melody keep running
   underneath and are not part of the take.
 - **Share** copies a link that holds the beat, melody and sound, or downloads a WAV that

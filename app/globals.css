@@ -277,12 +277,30 @@ button:disabled {
 }
 
 .picker {
-  height: 1.75rem;
-  padding: 0 0.5rem;
+  position: relative;
+  display: inline-flex;
+  width: 9.5rem;
   border-radius: var(--radius);
   background: var(--well);
+}
+
+.picker select {
+  appearance: none;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0 2.25rem 0 0.75rem;
+  border-radius: inherit;
   color: var(--ink);
   font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.picker svg {
+  position: absolute;
+  top: calc(50% - 8px);
+  right: 0.625rem;
+  color: var(--ink-2);
+  pointer-events: none;
 }
 
 .picker option {
@@ -290,20 +308,55 @@ button:disabled {
   color: var(--ink);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  :is(.text-button, .chip):not([aria-pressed='true']):hover,
-  .segment:not([aria-checked='true'], [aria-selected='true']):hover,
-  .icon-button:not(:disabled):hover {
-    color: var(--ink);
-  }
-  .topbar :is(.text-button, .icon-button):hover {
-    background: color-mix(in srgb, var(--ink) 9%, transparent);
-  }
-  .device :is(.text-button:not([aria-pressed='true']), .icon-button:not(:disabled)):hover {
-    background: var(--well);
-  }
-  .key-button:not(:disabled, .primary, [data-on], [data-state='on'], [data-state='closing']):hover {
-    background: color-mix(in srgb, var(--cap) 92%, var(--ink));
+/* Where the browser allows it, the open menu matches too. Phones keep theirs. */
+@supports (appearance: base-select) {
+  @media (hover: hover) and (pointer: fine) {
+    .picker select,
+    .picker ::picker(select) {
+      appearance: base-select;
+    }
+
+    .picker select {
+      display: flex;
+      align-items: center;
+      border: 0;
+      background: none;
+    }
+
+    .picker ::picker-icon {
+      display: none;
+    }
+
+    .picker ::picker(select) {
+      min-width: anchor-size(width);
+      margin-block: 0.25rem;
+      padding: 0.25rem;
+      border: 0;
+      border-radius: 8px;
+      background: var(--chassis);
+      box-shadow:
+        0 0 0 1px var(--line),
+        0 12px 28px -10px rgb(0 0 0 / 0.45);
+    }
+
+    .picker option {
+      min-height: 1.875rem;
+      padding: 0 0.625rem;
+      border-radius: 5px;
+      background: none;
+      font-weight: 500;
+    }
+
+    .picker option::checkmark {
+      order: 1;
+      margin-left: auto;
+    }
+
+    .picker option:is(:hover, :focus-visible) {
+      outline: none;
+      background: var(--ink);
+      color: var(--chassis);
+    }
   }
 }
 
@@ -329,6 +382,16 @@ button:disabled {
 
 [data-level='basic'] .deck {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* Four knobs instead of eight, two by two, so the screen gets the difference. */
+[data-level='intermediate'] .deck .sound {
+  align-content: stretch;
+}
+
+[data-level='intermediate'] .deck .knob-row {
+  grid-template-columns: repeat(2, 4.75rem);
+  align-content: space-between;
 }
 
 /* The tour borrows its height from the screen, so nothing gets pushed off. */
@@ -564,12 +627,13 @@ button:disabled {
   min-height: 2rem;
 }
 
-:is([data-level='intermediate'], [data-level='expert']) .panel-head {
-  padding-left: var(--tabs-width, 10rem);
+/* Drums are all there is before Expert, so there is nothing to switch. */
+[data-level='intermediate'] .panel-tabs {
+  display: none;
 }
 
-[data-level='expert'] {
-  --tabs-width: 14.5rem;
+[data-level='expert'] .panel-head {
+  padding-left: 14.5rem;
 }
 
 .chips {
@@ -633,7 +697,6 @@ button:disabled {
   align-items: flex-start;
   height: 100%;
   padding: 0.625rem 0.75rem;
-  border-top: 4px solid var(--family);
   font-size: 0.875rem;
 }
 
@@ -677,7 +740,7 @@ button:disabled {
   padding: 0 0.5rem;
   border: 1.5px solid transparent;
   border-radius: 4.5px;
-  box-shadow: inset 3px 0 0 var(--family);
+  box-shadow: none;
   background: var(--well) padding-box;
   font-size: 0.75rem;
 }
@@ -812,6 +875,14 @@ button:disabled {
   inset: 0 0 0 auto;
   width: min(8px, 40%);
   cursor: ew-resize;
+}
+
+.roll-ghost {
+  position: absolute;
+  border: 1px solid var(--well);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--blue) 45%, transparent);
+  pointer-events: none;
 }
 
 .roll-cursor {
@@ -1128,10 +1199,107 @@ kbd {
   pointer-events: auto;
 }
 
+.notice:not(:has(button)) {
+  padding-right: 1rem;
+}
+
 .notice .text-button {
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* ── Hover ──────────────────────────────────────────────────────────────── */
+
+/*
+ * One idea throughout: what you can press comes towards you. Quiet controls get a
+ * surface, surfaces get stronger, and the grids show what a click would do.
+ */
+@media (hover: hover) and (pointer: fine) {
+  :is(.text-button, .chip):not([aria-pressed='true']):hover,
+  .icon-button:not(:disabled):hover {
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+    color: var(--ink);
+  }
+
+  .chip:not([aria-pressed='true']):hover,
+  .picker:hover,
+  .loop-toggle:hover {
+    background: color-mix(in srgb, var(--well) 88%, var(--ink));
+  }
+
+  .picker:hover svg {
+    color: var(--ink);
+  }
+
+  .segment:not([aria-checked='true'], [aria-selected='true']):hover {
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    color: var(--ink);
+  }
+
+  .key-button:not(:disabled):hover {
+    background: color-mix(in srgb, var(--cap) 88%, var(--ink));
+  }
+
+  :is(.text-button, .chip)[aria-pressed='true']:hover,
+  .key-button.primary:hover,
+  .play-button[data-on]:hover {
+    background: color-mix(in srgb, var(--ink) 84%, var(--chassis));
+  }
+
+  .record-button:is([data-state='on'], [data-state='closing']):hover {
+    background: color-mix(in srgb, var(--red) 86%, #000);
+  }
+
+  .screen-switch:hover {
+    background: #33383e;
+    color: var(--screen-ink);
+  }
+
+  /* On the dark bars the ink is the background, so lighten with their own text. */
+  :is(.coach, .notice) :is(.text-button, .icon-button):not(:disabled):hover {
+    background: color-mix(in srgb, var(--chassis) 18%, transparent);
+    color: inherit;
+  }
+
+  .knob:hover .knob-cap {
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.14),
+      0 0 0 4px color-mix(in srgb, var(--ink) 16%, transparent),
+      0 2px 3px rgb(0 0 0 / 0.22);
+  }
+
+  .knob:hover .knob-value {
+    color: var(--ink);
+  }
+
+  .pads .pad:not(:active, [data-hit]):hover {
+    background: color-mix(in srgb, var(--cap) 90%, var(--ink));
+  }
+
+  .step-row .pad:not(:active, [data-hit]):hover {
+    background-color: color-mix(in srgb, var(--well) 84%, var(--ink));
+  }
+
+  .step-cell .step:not([aria-pressed='true']):hover {
+    background-color: color-mix(in srgb, var(--family) 45%, var(--step));
+  }
+
+  .step-cell .step[aria-pressed='true']:hover {
+    background-color: color-mix(in srgb, var(--family) 78%, var(--ink));
+  }
+
+  .key-white:not([data-active]):hover::before {
+    background: color-mix(in srgb, var(--key-white) 88%, #15171a);
+  }
+
+  .key-black:not([data-active]):hover {
+    background: color-mix(in srgb, var(--key-black) 80%, #fff);
+  }
+
+  .roll-note:hover {
+    background: color-mix(in srgb, var(--blue) 82%, var(--ink));
+  }
 }
 
 /* Taller windows get more screen and longer keys. */
@@ -1160,8 +1328,15 @@ kbd {
   --slow: 250ms;
 }
 
-:is(.key-button, .text-button, .chip, .icon-button) {
-  transition: transform var(--quick) var(--ease);
+:is(.key-button, .text-button, .chip, .icon-button, .segment, .picker, .loop-toggle, .screen-switch) {
+  transition:
+    transform var(--quick) var(--ease),
+    background-color var(--quick) ease,
+    color var(--quick) ease;
+}
+
+.knob-cap {
+  transition: box-shadow var(--quick) ease;
 }
 
 :is(.key-button, .text-button, .chip, .icon-button):active:not(:disabled) {
@@ -1172,10 +1347,6 @@ kbd {
   transition:
     transform var(--slow) var(--ease),
     width var(--slow) var(--ease);
-}
-
-.segment {
-  transition: color var(--quick) ease;
 }
 
 .icon-swap {
@@ -1312,13 +1483,41 @@ kbd {
   *,
   *::before,
   *::backdrop {
-    transition-property: opacity, color, display, overlay !important;
+    transition-property: opacity, color, background-color, display, overlay !important;
   }
 }
 
 /* ── Narrow windows and tablets ─────────────────────────────────────────── */
 
-@media (max-width: 60rem) {
+@media (max-width: 68rem) {
+  .transport {
+    gap: 0.75rem 0.5rem;
+  }
+
+  .transport .key-button {
+    min-width: 0;
+    padding: 0 0.75rem;
+  }
+
+  .transport .segment {
+    padding: 0 0.5rem;
+  }
+
+  .play-button + .record-button {
+    margin-left: 0;
+  }
+
+  .transport-knobs {
+    gap: 0.25rem;
+  }
+
+  .transport .knob {
+    grid-template-columns: auto 3rem;
+    column-gap: 0.5rem;
+  }
+}
+
+@media (max-width: 52rem) {
   .transport {
     flex-wrap: wrap;
   }
@@ -1399,7 +1598,7 @@ kbd {
     gap: 0.375rem;
   }
 
-  [data-level='basic'] .transport {
+  :is([data-level='basic'], [data-level='intermediate']) .transport {
     grid-template-columns: 1fr 1fr 1fr;
   }
 
@@ -1412,7 +1611,7 @@ kbd {
     padding: 0 0.9375rem;
   }
 
-  :is([data-level='intermediate'], [data-level='expert']) .button-text {
+  [data-level='expert'] .button-text {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1448,9 +1647,14 @@ kbd {
     min-height: 0;
   }
 
-  .panel-tabs {
+  .panel-tabs,
+  [data-level='intermediate'] .panel-tabs {
     position: relative;
     display: flex;
+  }
+
+  [data-level='basic'] .panel-tabs {
+    display: none;
   }
 
   .panel-tabs .segment {
@@ -1615,6 +1819,17 @@ kbd {
   .steps[data-half='1'] .playhead {
     margin-left: -100%;
   }
+
+  /* Only four knobs here, so they can be big. */
+  [data-level='intermediate'] .sound-tab .knob-row {
+    grid-template-columns: repeat(2, 8rem);
+    row-gap: 2dvh;
+  }
+
+  [data-level='intermediate'] .sound-tab .knob-cap {
+    width: clamp(3rem, 9.5dvh, 5rem);
+    height: clamp(3rem, 9.5dvh, 5rem);
+  }
 }
 
 /* On its side: no room for the screen, but both octaves and the whole bar fit. */
@@ -1637,7 +1852,7 @@ kbd {
   }
 
   .transport,
-  [data-level='basic'] .transport {
+  :is([data-level='basic'], [data-level='intermediate']) .transport {
     display: flex;
     gap: 0.5rem 1.5rem;
   }
@@ -1688,7 +1903,7 @@ kbd {
   .segment,
   .text-button,
   .chip,
-  .picker {
+  .picker select {
     min-height: 2.5rem;
   }
 
@@ -1725,7 +1940,7 @@ kbd {
   }
 
   /* Anything smaller makes iOS zoom in when it opens. */
-  .picker {
+  .picker select {
     font-size: 1rem;
   }
 }

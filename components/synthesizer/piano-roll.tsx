@@ -39,6 +39,7 @@ export function PianoRoll() {
   const melody = useStore((s) => s.melody);
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
+  const ghost = useRef<HTMLDivElement>(null);
   const [cursor, setCursor] = useState({ step: 0, midi: 60 });
   const [said, setSaid] = useState('');
   const { length } = melody;
@@ -67,6 +68,17 @@ export function PianoRoll() {
     const column = clamp(((e.clientX - box.left) / box.width) * length, 0, length - 0.01);
     const row = clamp(Math.floor(((e.clientY - box.top) / box.height) * ROWS), 0, ROWS - 1);
     return { column, step: Math.floor(column), midi: HIGHEST_NOTE - row, stepWidth: box.width / length };
+  };
+
+  /** Shows where a click would put a note. Moves with the mouse, so not state. */
+  const hover = (e?: React.PointerEvent) => {
+    const el = ghost.current;
+    if (!el) return;
+    const at = e?.pointerType === 'mouse' && !drag.current ? locate(e) : null;
+    el.hidden = !at || noteAt(notes, at.step, at.midi) !== undefined;
+    if (!at) return;
+    el.style.left = percent(at.step, length);
+    el.style.top = percent(HIGHEST_NOTE - at.midi, ROWS);
   };
 
   const begin = (d: Drag) => {
@@ -113,11 +125,13 @@ export function PianoRoll() {
             started: false,
           };
           e.currentTarget.setPointerCapture(e.pointerId);
+          hover();
           if (e.pointerType !== 'touch') begin(drag.current);
         }}
         onPointerMove={(e) => {
           const d = drag.current;
-          if (d?.id !== e.pointerId) return;
+          if (!d) return hover(e);
+          if (d.id !== e.pointerId) return;
           if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
           if (!d.started) begin(d);
           d.moved = true;
@@ -131,6 +145,7 @@ export function PianoRoll() {
           d.note = next;
           setMelodyNotes(placeNote(d.rest, next, length));
         }}
+        onPointerLeave={() => hover()}
         onPointerUp={(e) => {
           const d = drag.current;
           if (d?.id !== e.pointerId) return;
@@ -189,6 +204,12 @@ export function PianoRoll() {
         }}
       >
         <Rows />
+        <div
+          ref={ghost}
+          hidden
+          className="roll-ghost"
+          style={{ width: percent(1, length), height: percent(1, ROWS) }}
+        />
         {notes.map((note) => (
           <div
             key={`${note.step}-${note.midi}`}

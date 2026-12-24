@@ -10,6 +10,7 @@ import { showOnScreen } from '@/lib/screen';
 import { setState, useStore } from '@/lib/store';
 import type { DrumPattern } from '@/lib/types';
 import { freePointer } from '@/lib/utils';
+import { Picker } from './picker';
 import { Playhead } from './playhead';
 import { Segmented } from './segmented';
 
@@ -36,21 +37,15 @@ export function DrumPanel() {
     <>
       <div className="panel-head drum-head">
         <Segmented label="Drum kit" value={kitId} options={KITS} onChange={setKit} />
-        <select
-          className="picker lvl-2"
-          aria-label="Beat"
-          value={beat?.id ?? ''}
-          onChange={(e) => loadBeat(e.target.value)}
-        >
-          <option value="" disabled>
-            {drums.some((row) => row.includes(true)) ? 'Your beat' : 'Pick a beat'}
-          </option>
-          {DRUM_PRESETS.map((preset) => (
-            <option key={preset.id} value={preset.id}>
-              {preset.name}
-            </option>
-          ))}
-        </select>
+        <div className="lvl-2">
+          <Picker
+            label="Beat"
+            value={beat?.id ?? ''}
+            placeholder={drums.some((row) => row.includes(true)) ? 'Your beat' : 'Pick a beat'}
+            options={DRUM_PRESETS}
+            onChange={loadBeat}
+          />
+        </div>
         <div role="group" aria-label="Beats" className="chips lvl-1-only">
           {DRUM_PRESETS.map((preset) => (
             <button

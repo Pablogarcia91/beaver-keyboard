@@ -5,9 +5,12 @@ import { useInputMode } from '@/hooks/use-input-mode';
 import { useKeyboardInput } from '@/hooks/use-keyboard-input';
 import { COMPACT, useMedia } from '@/hooks/use-media';
 import { openSharedSong, setLevel } from '@/lib/actions';
-import { useStore } from '@/lib/store';
+import { toggleRecording } from '@/lib/audio/transport';
+import { dismissNotice, notify } from '@/lib/notice';
+import { getState, useStore } from '@/lib/store';
 import { toggleTheme, useTheme } from '@/lib/theme';
 import { startTutorial, useTutorial } from '@/lib/tutorial';
+import type { Level } from '@/lib/types';
 import { DrumPanel, Pads } from './drum-panel';
 import { HelpDialog } from './help-dialog';
 import { IconSwap } from './icon-swap';
@@ -34,9 +37,21 @@ const PANELS: { id: Panel; label: string; className?: string }[] = [
   { id: 'keys', label: 'Keys', className: 'compact-only' },
   { id: 'drums', label: 'Drums' },
   { id: 'melody', label: 'Melody', className: 'lvl-3' },
-  { id: 'loops', label: 'Loops', className: 'lvl-2' },
+  { id: 'loops', label: 'Loops', className: 'lvl-3' },
   { id: 'sound', label: 'Sound', className: 'compact-only' },
 ];
+
+/** What Expert made keeps sounding in the other levels, so say where to find it. */
+function changeLevel(level: Level) {
+  const { level: from, recording, melody, melodyOn, loops } = getState();
+  if (from === 'expert' && level !== 'expert') {
+    if (recording === 'armed' || recording === 'on') toggleRecording();
+    const parts = [melodyOn && melody.notes.length && 'melody', loops.some((l) => l.on) && 'loops'].filter(Boolean);
+    if (parts.length) notify(`Your ${parts.join(' and ')} will keep playing. Change ${parts.join() === 'melody' ? 'it' : 'them'} in Expert.`);
+  }
+  if (level === 'expert') dismissNotice();
+  setLevel(level);
+}
 
 export function Synthesizer() {
   const level = useStore((s) => s.level);
@@ -64,7 +79,7 @@ export function Synthesizer() {
 
   const available = (id: Panel) => {
     if (level === 'basic') return id === 'drums';
-    if (id === 'melody') return level === 'expert';
+    if (id === 'melody' || id === 'loops') return level === 'expert';
     return compact || (id !== 'keys' && id !== 'sound');
   };
   const fallback = compact && available('keys') ? 'keys' : 'drums';
@@ -76,7 +91,7 @@ export function Synthesizer() {
         <h1>
           Beaver <span>Keyboard</span>
         </h1>
-        <Segmented label="Level" value={level} options={LEVELS} onChange={setLevel} />
+        <Segmented label="Level" value={level} options={LEVELS} onChange={changeLevel} />
         <div className="topbar-actions">
           {touring ? null : (
             <button type="button" className="text-button" onClick={() => startTutorial(level)}>

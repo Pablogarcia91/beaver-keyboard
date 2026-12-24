@@ -24,6 +24,7 @@ export const StopIcon = icon(<rect x="4" y="4" width="8" height="8" rx="1" fill=
 export const RecordIcon = icon(<circle cx="8" cy="8" r="4.5" fill="currentColor" />);
 export const MinusIcon = icon(<path d="M4 8h8" />);
 export const PlusIcon = icon(<path d="M4 8h8M8 4v8" />);
+export const ChevronIcon = icon(<path d="m4.5 6.5 3.5 3.5 3.5-3.5" />);
 export const CloseIcon = icon(<path d="m4.5 4.5 7 7m0-7-7 7" />);
 export const TrashIcon = icon(<path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5 5 13h6l.5-8.5" />);
 export const DownloadIcon = icon(<path d="M8 2.5v7.5m0 0L5 7m3 3 3-3M3 13h10" />);

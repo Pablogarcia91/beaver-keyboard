@@ -60,6 +60,13 @@ const STEPS: TutorialStep[] = [
     level: 'intermediate',
   },
   {
+    title: 'Change the wave',
+    keys: 'Press O to hear the next wave.',
+    touch: 'Pick another wave: sin, sqr, saw or tri.',
+    event: 'oscillator-cycle',
+    level: 'intermediate',
+  },
+  {
     title: 'Change the beat',
     keys: 'Click a few squares in the drum grid. Drag to paint several.',
     touch: 'Tap a few squares in the drum grid.',
@@ -72,20 +79,13 @@ const STEPS: TutorialStep[] = [
     keys: 'Press L, play something, and press L again.',
     touch: 'Tap Record, play something, and tap it again.',
     event: 'recording-start',
-    level: 'intermediate',
+    level: 'expert',
   },
   {
     title: 'Load a melody',
     keys: 'Open Melody and pick a tune.',
     touch: 'Open Melody and pick a tune.',
     event: 'melody-loaded',
-    level: 'expert',
-  },
-  {
-    title: 'Change the wave',
-    keys: 'Press O to hear the next wave.',
-    touch: 'Pick another wave: sin, sqr, saw or tri.',
-    event: 'oscillator-cycle',
     level: 'expert',
   },
 ];

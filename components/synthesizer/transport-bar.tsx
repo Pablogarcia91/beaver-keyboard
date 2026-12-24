@@ -35,7 +35,7 @@ export function TransportBar() {
       </button>
       <button
         type="button"
-        className="key-button record-button lvl-2"
+        className="key-button record-button lvl-3"
         data-state={recording}
         disabled={recording === 'off' && full}
         title={full ? `${MAX_LOOPS} loops is the limit. Delete one to record more.` : undefined}

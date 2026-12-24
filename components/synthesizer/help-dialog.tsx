@@ -10,7 +10,7 @@ const SHORTCUTS: [string[], string][] = [
   [['Q', '–', 'I'], 'White keys, upper octave'],
   [['1', '–', '8'], 'Drum pads'],
   [['Space'], 'Play and stop'],
-  [['L'], 'Record a loop'],
+  [['L'], 'Record a loop, in Expert'],
   [['O'], 'Next wave'],
   [['←', '→'], 'Octave down and up'],
   [['↓', '↑'], 'Volume down and up'],

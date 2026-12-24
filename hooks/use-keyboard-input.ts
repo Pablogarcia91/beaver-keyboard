@@ -49,7 +49,7 @@ export function useKeyboardInput(onHelp: () => void) {
         return;
       }
       if (e.code === 'KeyO' && !e.repeat) return nextWave();
-      if (e.code === 'KeyL' && !e.repeat) return toggleRecording();
+      if (e.code === 'KeyL' && !e.repeat && getState().level === 'expert') return toggleRecording();
 
       if (matches(e.target, OWNS_KEYS)) return;
       const arrows: Record<string, () => void> = {

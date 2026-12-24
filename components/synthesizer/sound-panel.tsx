@@ -21,7 +21,8 @@ const hertz = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)} kHz` : `${Ma
 const time = (v: number) => (v >= 1 ? `${v.toFixed(1)} s` : `${Math.round(v * 1000)} ms`);
 
 /**
- * Two rows of four. Each knob has the colour of the part of the screen it moves.
+ * Each knob has the colour of the part of the screen it moves. The shape of the
+ * note is for Expert.
  */
 export function SoundPanel() {
   const effects = useStore((s) => s.effects);
@@ -39,7 +40,7 @@ export function SoundPanel() {
         <Knob label="reverb" value={effects.reverb} min={0} max={1} color="orange"
           reset={DEFAULT_EFFECTS.reverb} format={percent} onChange={(reverb) => setEffects({ reverb })} />
       </div>
-      <div role="group" aria-label="Shape" className="knob-row" {...shows('shape')}>
+      <div role="group" aria-label="Shape" className="knob-row lvl-3" {...shows('shape')}>
         <Knob label="attack" value={envelope.attack} min={0.005} max={2} scale="log" color="blue"
           reset={DEFAULT_ENVELOPE.attack} format={time} onChange={(attack) => setEnvelope({ attack })} />
         <Knob label="decay" value={envelope.decay} min={0.005} max={2} scale="log" color="green"

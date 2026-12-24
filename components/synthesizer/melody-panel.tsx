@@ -5,6 +5,7 @@ import { MELODY_PRESETS } from '@/lib/audio/constants';
 import { setState, useStore } from '@/lib/store';
 import type { MelodyNote } from '@/lib/types';
 import { PianoRoll } from './piano-roll';
+import { Picker } from './picker';
 import { Segmented } from './segmented';
 
 const sameNotes = (a: MelodyNote[], b: MelodyNote[]) =>
@@ -25,21 +26,13 @@ export function MelodyPanel() {
   return (
     <>
       <div className="panel-head">
-        <select
-          className="picker"
-          aria-label="Melody"
+        <Picker
+          label="Melody"
           value={tune?.id ?? ''}
-          onChange={(e) => loadMelody(e.target.value)}
-        >
-          <option value="" disabled>
-            {melody.notes.length ? 'Your melody' : 'Pick a melody'}
-          </option>
-          {MELODY_PRESETS.map((preset) => (
-            <option key={preset.id} value={preset.id}>
-              {preset.name}
-            </option>
-          ))}
-        </select>
+          placeholder={melody.notes.length ? 'Your melody' : 'Pick a melody'}
+          options={MELODY_PRESETS}
+          onChange={loadMelody}
+        />
         <Segmented
           label="Melody length"
           value={melody.length === 32 ? '32' : '16'}
