@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useInputMode } from '@/hooks/use-input-mode';
 import { useKeyboardInput } from '@/hooks/use-keyboard-input';
 import { COMPACT, useMedia } from '@/hooks/use-media';
 import { openSharedSong, setLevel } from '@/lib/actions';
@@ -9,6 +10,7 @@ import { toggleTheme, useTheme } from '@/lib/theme';
 import { startTutorial, useTutorial } from '@/lib/tutorial';
 import { DrumPanel, Pads } from './drum-panel';
 import { HelpDialog } from './help-dialog';
+import { IconSwap } from './icon-swap';
 import { MoonIcon, SunIcon } from './icons';
 import { Keyboard } from './keyboard';
 import { LoopsPanel } from './loops-panel';
@@ -44,6 +46,7 @@ export function Synthesizer() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [chosen, setPanel] = useState<Panel>();
   const compact = useMedia(COMPACT);
+  useInputMode();
   useKeyboardInput(() => setHelpOpen((open) => !open));
 
   // Levels hide things in CSS (see .lvl-2, .lvl-3), so the first paint is
@@ -92,7 +95,7 @@ export function Synthesizer() {
             aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
             onClick={toggleTheme}
           >
-            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            <IconSwap on={theme === 'dark'} a={<MoonIcon />} b={<SunIcon />} />
           </button>
         </div>
       </header>

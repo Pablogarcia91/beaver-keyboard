@@ -5,6 +5,7 @@ import { shareSong } from '@/lib/actions';
 import { downloadMix } from '@/lib/audio/render';
 import { Dialog } from './dialog';
 import { DownloadButton } from './download-button';
+import { IconSwap } from './icon-swap';
 import { CheckIcon, LinkIcon } from './icons';
 
 export function ShareDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -26,7 +27,7 @@ export function ShareDialog({ open, onClose }: { open: boolean; onClose: () => v
             setTimeout(() => setCopied(false), 2000);
           }}
         >
-          {copied ? <CheckIcon /> : <LinkIcon />}
+          <IconSwap on={copied} a={<LinkIcon />} b={<CheckIcon />} />
           <span aria-live="polite">{copied ? 'Copied' : 'Copy link'}</span>
         </button>
       </div>

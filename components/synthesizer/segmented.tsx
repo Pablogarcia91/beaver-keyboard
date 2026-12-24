@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 
 interface SegmentedProps<T extends string> {
@@ -22,8 +23,30 @@ export function Segmented<T extends string>({
   className,
 }: SegmentedProps<T>) {
   const tabs = kind === 'tabs';
+  const root = useRef<HTMLDivElement>(null);
+
+  // The marker glides when the choice changes...
+  useLayoutEffect(() => {
+    if (root.current) placeMarker(root.current, 'ready' in root.current.dataset);
+  }, [value]);
+
+  // ...and jumps when the row itself changes size or first becomes visible.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    let width = el.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      if (el.offsetWidth === width) return;
+      width = el.offsetWidth;
+      placeMarker(el, false);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
+      ref={root}
       role={tabs ? 'tablist' : 'radiogroup'}
       aria-label={label}
       className={cn('segmented', className)}
@@ -40,6 +63,7 @@ export function Segmented<T extends string>({
         onChange(next.dataset.id as T);
       }}
     >
+      <span className="segment-marker" aria-hidden="true" />
       {options.map((option) => {
         const selected = option.id === value;
         return (
@@ -62,4 +86,18 @@ export function Segmented<T extends string>({
       })}
     </div>
   );
+}
+
+function placeMarker(root: HTMLElement, glide: boolean) {
+  const marker = root.querySelector<HTMLElement>('.segment-marker');
+  const chosen = root.querySelector<HTMLElement>('[aria-checked="true"], [aria-selected="true"]');
+  if (!marker || !chosen?.offsetWidth) return;
+  if (!glide) marker.style.transition = 'none';
+  marker.style.width = `${chosen.offsetWidth}px`;
+  marker.style.transform = `translateX(${chosen.offsetLeft}px)`;
+  if (!glide) {
+    void marker.offsetWidth; // apply before transitions come back
+    marker.style.transition = '';
+  }
+  root.dataset.ready = '';
 }

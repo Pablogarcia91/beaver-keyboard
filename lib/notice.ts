@@ -6,20 +6,22 @@ interface Notice {
   action?: { label: string; run: () => void };
 }
 
-const store = createStore<{ notice: Notice | null }>({ notice: null });
+const none: Notice[] = [];
+const store = createStore<{ notices: Notice[] }>({ notices: none });
 let timer: ReturnType<typeof setTimeout> | undefined;
 let id = 0;
 
-export const useNotice = () => store.useSelect((s) => s.notice);
+/** At most one, as a list so it can animate out. */
+export const useNotices = () => store.useSelect((s) => s.notices);
 
 export function dismissNotice() {
   clearTimeout(timer);
-  store.set({ notice: null });
+  store.set({ notices: none });
 }
 
 /** A short message at the bottom of the screen, optionally with a way back. */
 export function notify(text: string, action?: Notice['action']) {
   clearTimeout(timer);
-  store.set({ notice: { id: ++id, text, action } });
+  store.set({ notices: [{ id: ++id, text, action }] });
   timer = setTimeout(dismissNotice, action ? 7000 : 3500);
 }

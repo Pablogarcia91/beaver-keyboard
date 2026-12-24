@@ -1,5 +1,6 @@
 'use client';
 
+import { useLingering } from '@/hooks/use-lingering';
 import { deleteLoop, toggleLoop } from '@/lib/actions';
 import { downloadLoop } from '@/lib/audio/render';
 import { STEPS } from '@/lib/music';
@@ -10,6 +11,7 @@ import { TrashIcon } from './icons';
 
 export function LoopsPanel() {
   const loops = useStore((s) => s.loops);
+  const shown = useLingering(loops, 180);
   const snap = useStore((s) => s.snap);
 
   return (
@@ -27,10 +29,12 @@ export function LoopsPanel() {
           Snap to grid
         </button>
       </div>
-      {loops.length ? (
+      {shown.length ? (
         <ul className="loops">
-          {loops.map((loop) => (
-            <LoopRow key={loop.id} loop={loop} />
+          {shown.map(({ item, leaving }) => (
+            <li key={item.id} className="loop-slot" data-leaving={leaving || undefined} inert={leaving}>
+              <LoopRow loop={item} />
+            </li>
           ))}
         </ul>
       ) : (
@@ -45,7 +49,7 @@ export function LoopsPanel() {
 
 function LoopRow({ loop }: { loop: Loop }) {
   return (
-    <li className="loop">
+    <div className="loop">
       <button type="button" className="loop-toggle" aria-pressed={loop.on} onClick={() => toggleLoop(loop.id)}>
         <span className="loop-light" />
         <span className="loop-name">{loop.name}</span>
@@ -65,7 +69,7 @@ function LoopRow({ loop }: { loop: Loop }) {
       >
         <TrashIcon />
       </button>
-    </li>
+    </div>
   );
 }
 

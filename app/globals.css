@@ -188,9 +188,26 @@ button:disabled {
 }
 
 .segment:is([aria-checked='true'], [aria-selected='true']) {
-  background: var(--cap);
   color: var(--ink);
+}
+
+/* Until the marker has been measured, the chosen segment stands in for it. */
+.segment-marker,
+.segmented:not([data-ready]) .segment:is([aria-checked='true'], [aria-selected='true']) {
+  border-radius: 4px;
+  background: var(--cap);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.16);
+}
+
+.segment-marker {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+}
+
+.segmented:not([data-ready]) .segment-marker {
+  display: none;
 }
 
 .text-button,
@@ -810,11 +827,18 @@ button:disabled {
 /* Loops */
 
 .loops {
-  display: grid;
-  align-content: start;
   flex: 1;
-  gap: 0.25rem;
   overflow-y: auto;
+}
+
+.loop-slot {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.loop-slot > .loop {
+  min-height: 0;
+  margin-bottom: 0.25rem;
 }
 
 .loop {
@@ -1117,6 +1141,174 @@ kbd {
     --screen-height: 18rem;
     --panel-height: 10.5rem;
     --keys-height: 11rem;
+  }
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────── */
+
+/*
+ * Only what is used now and then moves, and never for longer than 250ms. Keys,
+ * pads, steps and the playhead are the instrument: they answer at once.
+ */
+:root {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --quick: 150ms;
+  --slow: 250ms;
+}
+
+:is(.key-button, .text-button, .chip, .icon-button) {
+  transition: transform var(--quick) var(--ease);
+}
+
+:is(.key-button, .text-button, .chip, .icon-button):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.segment-marker {
+  transition:
+    transform var(--slow) var(--ease),
+    width var(--slow) var(--ease);
+}
+
+.segment {
+  transition: color var(--quick) ease;
+}
+
+.icon-swap {
+  display: grid;
+}
+
+.icon-swap > span {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--quick) var(--ease),
+    transform var(--quick) var(--ease),
+    filter var(--quick) var(--ease);
+}
+
+.icon-swap[data-on] > :first-child,
+.icon-swap:not([data-on]) > :last-child {
+  opacity: 0;
+  transform: scale(0.5);
+  filter: blur(2px);
+}
+
+.stepper-number {
+  transition:
+    opacity var(--quick) var(--ease),
+    transform var(--quick) var(--ease);
+
+  @starting-style {
+    opacity: 0.3;
+    transform: translateY(4px);
+  }
+}
+
+.stepper-number[data-up='false'] {
+  @starting-style {
+    transform: translateY(-4px);
+  }
+}
+
+.panel > [role='tabpanel'] {
+  transition:
+    opacity var(--quick) var(--ease),
+    transform var(--quick) var(--ease);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.dialog {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity var(--quick) var(--ease),
+    transform var(--quick) var(--ease),
+    display var(--quick) allow-discrete,
+    overlay var(--quick) allow-discrete;
+}
+
+.dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--slow);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity var(--quick) ease,
+    display var(--quick) allow-discrete,
+    overlay var(--quick) allow-discrete;
+}
+
+.dialog[open]::backdrop {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.loop-slot {
+  transition:
+    grid-template-rows var(--quick) var(--ease),
+    opacity var(--quick) var(--ease);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.loop-slot[data-leaving] {
+  grid-template-rows: minmax(0, 0fr);
+  overflow: hidden;
+  opacity: 0;
+}
+
+.notice,
+.coach {
+  transition:
+    opacity var(--slow) var(--ease),
+    transform var(--slow) var(--ease);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+.notice[data-leaving] {
+  opacity: 0;
+  transform: translateY(-0.75rem);
+  transition-duration: var(--quick);
+}
+
+.notice-area > .notice {
+  grid-area: 1 / 1;
+}
+
+/* A shortcut is pressed far too often to wait for it. */
+[data-input='keys'] *,
+[data-input='keys'] *::before,
+[data-input='keys'] *::backdrop {
+  transition-duration: 0s !important;
+}
+
+/* Less motion, not none: things still fade, but nothing travels. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::backdrop {
+    transition-property: opacity, color, display, overlay !important;
   }
 }
 

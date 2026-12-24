@@ -1,11 +1,11 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { MinusIcon, PlusIcon } from './icons';
 
 interface StepperProps {
   label: string;
-  value: React.ReactNode;
+  value: number;
   less: string;
   more: string;
   onStep: (by: 1 | -1) => void;
@@ -16,13 +16,19 @@ interface StepperProps {
 
 /** Minus, value, plus. */
 export function Stepper({ label, value, less, more, onStep, atMin, atMax, disabled }: StepperProps) {
+  // Which way the number should roll. Adjusted while rendering, not after.
+  const [last, setLast] = useState({ value, up: true });
+  if (last.value !== value) setLast({ value, up: value > last.value });
+
   return (
     <div role="group" aria-label={label} className="stepper">
       <HoldButton label={less} disabled={disabled || atMin} onStep={() => onStep(-1)}>
         <MinusIcon />
       </HoldButton>
       <span className="stepper-value">
-        <span className="stepper-number">{value}</span>
+        <span key={value} className="stepper-number" data-up={last.up}>
+          {value}
+        </span>
         <span className="stepper-label">{label}</span>
       </span>
       <HoldButton label={more} disabled={disabled || atMax} onStep={() => onStep(1)}>

@@ -1,28 +1,29 @@
 'use client';
 
-import { dismissNotice, useNotice } from '@/lib/notice';
+import { useLingering } from '@/hooks/use-lingering';
+import { dismissNotice, useNotices } from '@/lib/notice';
 
 export function NoticeBar() {
-  const notice = useNotice();
+  const shown = useLingering(useNotices(), 150);
   return (
     <div className="notice-area" role="status">
-      {notice ? (
-        <div key={notice.id} className="notice">
-          {notice.text}
-          {notice.action ? (
+      {shown.map(({ item, leaving }) => (
+        <div key={item.id} className="notice" data-leaving={leaving || undefined} inert={leaving}>
+          {item.text}
+          {item.action ? (
             <button
               type="button"
               className="text-button"
               onClick={() => {
-                notice.action?.run();
+                item.action?.run();
                 dismissNotice();
               }}
             >
-              {notice.action.label}
+              {item.action.label}
             </button>
           ) : null}
         </div>
-      ) : null}
+      ))}
     </div>
   );
 }

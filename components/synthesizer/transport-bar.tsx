@@ -4,6 +4,7 @@ import { setBpm, setSwing, setVolume, setWave, shiftOctave } from '@/lib/actions
 import { MAX_BPM, MAX_LOOPS, MAX_OCTAVE, MIN_BPM, MIN_OCTAVE, WAVES } from '@/lib/audio/constants';
 import { togglePlay, toggleRecording } from '@/lib/audio/transport';
 import { getState, useStore } from '@/lib/store';
+import { IconSwap } from './icon-swap';
 import { PlayIcon, RecordIcon, StopIcon } from './icons';
 import { Knob } from './knob';
 import { Segmented } from './segmented';
@@ -29,7 +30,7 @@ export function TransportBar() {
   return (
     <div className="transport">
       <button type="button" className="key-button play-button" data-on={playing || undefined} onClick={togglePlay}>
-        {playing ? <StopIcon /> : <PlayIcon />}
+        <IconSwap on={playing} a={<PlayIcon />} b={<StopIcon />} />
         <span className="button-text">{playing ? 'Stop' : 'Play'}</span>
       </button>
       <button
@@ -40,7 +41,7 @@ export function TransportBar() {
         title={full ? `${MAX_LOOPS} loops is the limit. Delete one to record more.` : undefined}
         onClick={toggleRecording}
       >
-        {recording === 'on' ? <StopIcon /> : <RecordIcon />}
+        <IconSwap on={recording === 'on'} a={<RecordIcon />} b={<StopIcon />} />
         <span className="button-text">{RECORD_LABEL[recording]}</span>
       </button>
       <Stepper
