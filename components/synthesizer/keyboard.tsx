@@ -5,7 +5,7 @@ import { KEY_LABELS } from '@/lib/audio/constants';
 import { noteOff, noteOn } from '@/lib/audio/transport';
 import { isBlackKey, midiToName, octaveStart } from '@/lib/music';
 import { useStore } from '@/lib/store';
-import { cn } from '@/lib/utils';
+import { cn, freePointer } from '@/lib/utils';
 
 const KEYS = Array.from({ length: 25 }, (_, semitone) => semitone);
 /** White keys to the left of each semitone. */
@@ -54,7 +54,7 @@ export function Keyboard() {
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         // Touch pointers stick to their first key unless released.
-        (e.target as Element).releasePointerCapture?.(e.pointerId);
+        freePointer(e);
         press(e.pointerId, keyAt(e.clientX, e.clientY));
       }}
       onPointerMove={(e) => {
@@ -95,6 +95,7 @@ const Key = memo(function Key({ semitone, midi }: { semitone: number; midi: numb
     <button
       type="button"
       data-midi={midi}
+      data-upper={semitone > 12 || undefined}
       data-active={active || undefined}
       tabIndex={semitone === 0 ? 0 : -1}
       aria-label={midiToName(midi)}

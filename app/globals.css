@@ -110,6 +110,11 @@ button:disabled {
   display: none;
 }
 
+.compact-only,
+.segmented.halves {
+  display: none;
+}
+
 [data-level='basic'] {
   --screen-height: 14rem;
   --panel-height: 9.25rem;
@@ -118,6 +123,7 @@ button:disabled {
 
 .app {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.625rem;
   align-content: center;
   width: min(100%, 68rem);
@@ -288,6 +294,7 @@ button:disabled {
 
 .device {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   padding: 0.875rem;
   border-radius: 14px;
@@ -578,6 +585,11 @@ button:disabled {
 [data-color='white'] { --family: var(--white); }
 [data-color='orange'] { --family: var(--orange); }
 
+.pads-holder {
+  display: grid;
+  flex: 1;
+}
+
 .pads {
   display: grid;
   flex: 1;
@@ -688,6 +700,7 @@ button:disabled {
 }
 
 .playhead {
+  width: calc(100% / var(--shown, var(--count)));
   height: 100%;
   opacity: 0;
   border-radius: 4px;
@@ -1104,5 +1117,410 @@ kbd {
     --screen-height: 18rem;
     --panel-height: 10.5rem;
     --keys-height: 11rem;
+  }
+}
+
+/* ── Narrow windows and tablets ─────────────────────────────────────────── */
+
+@media (max-width: 60rem) {
+  .transport {
+    flex-wrap: wrap;
+  }
+}
+
+/* ── Phones, either way up ──────────────────────────────────────────────── */
+
+/* Everything fits the window: the open tab gets whatever height is left. */
+@media (max-width: 47.9375rem), (max-height: 30rem) {
+  html {
+    overscroll-behavior: none;
+  }
+
+  .roomy-only,
+  .transport .waves,
+  .transport-knobs {
+    display: none;
+  }
+
+  .compact-only {
+    display: revert;
+  }
+
+  .app {
+    grid-template-rows: auto;
+    grid-auto-rows: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: 100dvh;
+    min-height: 0;
+    padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
+      max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+  }
+
+  .topbar {
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem;
+  }
+
+  .topbar h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .device {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+    padding: 0.5rem;
+  }
+
+  .deck {
+    display: block;
+  }
+
+  .screen {
+    height: clamp(5.5rem, 16dvh, 10rem);
+    padding: 0.375rem 0.625rem 0.5rem;
+  }
+
+  .readout {
+    height: 1.75rem;
+  }
+
+  .readout-note {
+    font-size: 1.375rem;
+  }
+
+  .transport {
+    display: grid;
+    grid-template-columns: auto auto 1fr 1fr;
+    gap: 0.375rem;
+  }
+
+  [data-level='basic'] .transport {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .key-button {
+    min-width: 0;
+  }
+
+  .transport .key-button {
+    height: 2.75rem;
+    padding: 0 0.9375rem;
+  }
+
+  :is([data-level='intermediate'], [data-level='expert']) .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .play-button + .record-button {
+    margin: 0;
+  }
+
+  .stepper {
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  .stepper-value {
+    min-width: 0;
+  }
+
+  .panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: auto;
+    min-height: 0;
+  }
+
+  .panel > [role='tabpanel'] {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .panel-tabs {
+    position: static;
+    display: flex;
+  }
+
+  .panel-tabs .segment {
+    flex: 1;
+    padding: 0 0.25rem;
+  }
+
+  :is([data-level='intermediate'], [data-level='expert']) .panel-head {
+    flex-wrap: wrap;
+    padding-left: 0;
+  }
+
+  .panel-note:empty {
+    display: none;
+  }
+
+  .panel-head {
+    flex: none;
+    gap: 0.375rem;
+  }
+
+  .panel-head :is(.segment, .text-button),
+  .topbar .segment {
+    padding: 0 0.5rem;
+  }
+
+  .topbar .text-button {
+    padding: 0 0.375rem;
+  }
+
+  /* Two rows: the kit with Mute, then the beat and what edits it. */
+  .drum-head > .mute {
+    margin-left: auto;
+  }
+
+  .drum-head > :not(.mute, .segmented:first-child) {
+    order: 1;
+  }
+
+  [data-level='basic'] .drum-head {
+    flex-wrap: wrap;
+  }
+
+  .drum-head > .chips {
+    flex-basis: 100%;
+  }
+
+  /* Playing: pads above, one octave below. The other tabs take the whole space. */
+  .device:not([data-panel='keys']) .keyboard {
+    display: none;
+  }
+
+  [data-level='basic'] .device .keyboard {
+    display: block;
+    flex: 4;
+  }
+
+  .keyboard {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  [data-level='basic'] .panel {
+    flex: 1 0 auto;
+  }
+
+  .pads {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .pads .pad {
+    padding: 0.375rem 0.5rem;
+    line-height: 1.2;
+  }
+
+  .steps {
+    --head: 5.25rem;
+  }
+
+  .step-row .pad-key {
+    display: none;
+  }
+
+  .roll {
+    --row: 1.5rem;
+  }
+
+  .loop {
+    grid-template-columns: 8.5rem minmax(0, 1fr) auto auto;
+    gap: 0.375rem;
+    height: 2.75rem;
+  }
+
+  .sound-tab {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+  }
+
+  .sound-tab .sound {
+    gap: 1.25rem;
+    height: auto;
+  }
+
+  .sound-tab .knob-row {
+    grid-template-columns: repeat(4, minmax(4.25rem, 5rem));
+  }
+
+  .sound-tab .knob-cap {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+}
+
+/* The smallest phones: the tour is still offered on the first visit. */
+@media (max-width: 21.5rem) {
+  .topbar .text-button:first-child:not(:only-child) {
+    display: none;
+  }
+}
+
+/* Upright: eight white keys, wide enough for a thumb. */
+@media (max-width: 47.9375rem) and (orientation: portrait) {
+  :root {
+    --whites: 8;
+  }
+
+  .key[data-upper] {
+    display: none;
+  }
+
+  /* Half a bar at a time keeps the squares big enough to tap. */
+  :is([data-level='intermediate'], [data-level='expert']) .segmented.halves {
+    display: inline-flex;
+  }
+
+  .steps {
+    --shown: 8;
+  }
+
+  .step-row {
+    grid-template-columns: var(--head) repeat(8, 1fr);
+  }
+
+  .steps[data-half='0'] .step-cell:nth-child(n + 10),
+  .steps[data-half='1'] .step-cell:nth-child(-n + 9) {
+    display: none;
+  }
+
+  .steps[data-half='1'] .playhead {
+    margin-left: -100%;
+  }
+}
+
+/* On its side: no room for the screen, but both octaves and the whole bar fit. */
+@media (max-height: 30rem) {
+  .deck {
+    display: none;
+  }
+
+  .pads {
+    grid-template-columns: repeat(8, 1fr);
+  }
+
+  .pads .pad {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .keyboard {
+    flex: 2;
+  }
+
+  .transport,
+  [data-level='basic'] .transport {
+    display: flex;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .sound-tab {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-content: space-evenly;
+    justify-content: center;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .sound-tab .sound {
+    display: flex;
+    grid-area: 2 / 1 / auto / span 2;
+    gap: 0;
+  }
+
+  .sound-tab > .lvl-3 {
+    grid-area: 1 / 2;
+  }
+
+  .sound-tab > .segmented {
+    align-self: center;
+    justify-self: start;
+  }
+
+  .sound-tab > .lvl-3 .knob {
+    justify-content: start;
+    grid-template-columns: auto auto;
+    column-gap: 0.625rem;
+    justify-items: start;
+  }
+
+  .sound-tab > .lvl-3 .knob-cap {
+    grid-row: span 2;
+    margin: 0;
+  }
+
+  .sound-tab > .lvl-3 .knob-label {
+    align-self: end;
+  }
+}
+
+/* ── Fingers ────────────────────────────────────────────────────────────── */
+
+@media (hover: none) and (pointer: coarse) {
+  .segment,
+  .text-button,
+  .chip,
+  .picker {
+    min-height: 2.5rem;
+  }
+
+  .segment {
+    min-width: 2.75rem;
+  }
+
+  .icon-button {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  /* Bigger to the finger than to the eye. */
+  .screen-switch {
+    position: relative;
+  }
+
+  .screen-switch::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem;
+  }
+
+  /* No letters to press, so no letters on the keys. */
+  .key-label,
+  .pad-key {
+    display: none;
+  }
+
+  .device {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Anything smaller makes iOS zoom in when it opens. */
+  .picker {
+    font-size: 1rem;
   }
 }

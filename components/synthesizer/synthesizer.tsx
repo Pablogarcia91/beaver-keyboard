@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useKeyboardInput } from '@/hooks/use-keyboard-input';
+import { COMPACT, useMedia } from '@/hooks/use-media';
 import { openSharedSong, setLevel } from '@/lib/actions';
 import { useStore } from '@/lib/store';
 import { toggleTheme, useTheme } from '@/lib/theme';
 import { startTutorial, useTutorial } from '@/lib/tutorial';
-import { DrumPanel } from './drum-panel';
+import { DrumPanel, Pads } from './drum-panel';
 import { HelpDialog } from './help-dialog';
 import { MoonIcon, SunIcon } from './icons';
 import { Keyboard } from './keyboard';
@@ -16,7 +17,7 @@ import { NoticeBar } from './notice';
 import { Screen } from './screen';
 import { Segmented } from './segmented';
 import { ShareDialog } from './share-dialog';
-import { SoundPanel } from './sound-panel';
+import { SoundPanel, SoundTab } from './sound-panel';
 import { TransportBar } from './transport-bar';
 import { Tutorial } from './tutorial';
 
@@ -26,11 +27,13 @@ const LEVELS = [
   { id: 'expert', label: 'Expert' },
 ] as const;
 
-type Panel = 'drums' | 'melody' | 'loops';
+type Panel = 'keys' | 'drums' | 'melody' | 'loops' | 'sound';
 const PANELS: { id: Panel; label: string; className?: string }[] = [
+  { id: 'keys', label: 'Keys', className: 'compact-only' },
   { id: 'drums', label: 'Drums' },
   { id: 'melody', label: 'Melody', className: 'lvl-3' },
   { id: 'loops', label: 'Loops', className: 'lvl-2' },
+  { id: 'sound', label: 'Sound', className: 'compact-only' },
 ];
 
 export function Synthesizer() {
@@ -39,7 +42,8 @@ export function Synthesizer() {
   const touring = useTutorial((t) => t.phase === 'active');
   const [shareOpen, setShareOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [chosen, setPanel] = useState<Panel>('drums');
+  const [chosen, setPanel] = useState<Panel>();
+  const compact = useMedia(COMPACT);
   useKeyboardInput(() => setHelpOpen((open) => !open));
 
   // Levels hide things in CSS (see .lvl-2, .lvl-3), so the first paint is
@@ -55,8 +59,13 @@ export function Synthesizer() {
     return () => window.removeEventListener('hashchange', openSharedSong);
   }, []);
 
-  const hidden = level === 'basic' || (level === 'intermediate' && chosen === 'melody');
-  const panel = hidden ? 'drums' : chosen;
+  const available = (id: Panel) => {
+    if (level === 'basic') return id === 'drums';
+    if (id === 'melody') return level === 'expert';
+    return compact || (id !== 'keys' && id !== 'sound');
+  };
+  const fallback = compact && available('keys') ? 'keys' : 'drums';
+  const panel = chosen && available(chosen) ? chosen : fallback;
 
   return (
     <div className="app">
@@ -74,7 +83,7 @@ export function Synthesizer() {
           <button type="button" className="text-button" onClick={() => setShareOpen(true)}>
             Share
           </button>
-          <button type="button" className="text-button" onClick={() => setHelpOpen(true)}>
+          <button type="button" className="text-button for-keys" onClick={() => setHelpOpen(true)}>
             Shortcuts
           </button>
           <button
@@ -88,16 +97,19 @@ export function Synthesizer() {
         </div>
       </header>
 
-      <main className="device">
+      <main className="device" data-panel={panel}>
         <div className="deck">
           <Screen />
-          <div className="lvl-2">
+          <div className="lvl-2 roomy-only">
             <SoundPanel />
           </div>
         </div>
         <TransportBar />
-        <section className="panel" data-panel={panel}>
+        <section className="panel">
           <Segmented label="Track" kind="tabs" value={panel} options={PANELS} onChange={setPanel} className="lvl-2 panel-tabs" />
+          <div role="tabpanel" id="panel-keys" aria-labelledby="tab-keys" hidden={panel !== 'keys'}>
+            <Pads />
+          </div>
           <div role="tabpanel" id="panel-drums" aria-labelledby="tab-drums" hidden={panel !== 'drums'}>
             <DrumPanel />
           </div>
@@ -106,6 +118,9 @@ export function Synthesizer() {
           </div>
           <div role="tabpanel" id="panel-loops" aria-labelledby="tab-loops" hidden={panel !== 'loops'}>
             <LoopsPanel />
+          </div>
+          <div role="tabpanel" id="panel-sound" aria-labelledby="tab-sound" hidden={panel !== 'sound'}>
+            <SoundTab />
           </div>
         </section>
         <Keyboard />

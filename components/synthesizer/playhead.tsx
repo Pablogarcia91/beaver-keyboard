@@ -24,7 +24,7 @@ export function Playhead({ steps }: { steps: number }) {
 
   return (
     <div className="playhead-track" aria-hidden="true">
-      <div ref={ref} className="playhead" style={{ width: `${100 / steps}%` }} />
+      <div ref={ref} className="playhead" style={{ '--count': steps } as React.CSSProperties} />
     </div>
   );
 }

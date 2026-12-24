@@ -1,10 +1,11 @@
 'use client';
 
-import { setEffects, setEnvelope } from '@/lib/actions';
-import { DEFAULT_EFFECTS, DEFAULT_ENVELOPE } from '@/lib/audio/constants';
+import { setEffects, setEnvelope, setSwing, setWave } from '@/lib/actions';
+import { DEFAULT_EFFECTS, DEFAULT_ENVELOPE, WAVES } from '@/lib/audio/constants';
 import { showOnScreen } from '@/lib/screen';
 import { useStore } from '@/lib/store';
 import { Knob } from './knob';
+import { Segmented } from './segmented';
 
 /** Any contact with a group brings its picture up on the screen. */
 const shows = (view: 'tone' | 'shape') => ({
@@ -47,6 +48,21 @@ export function SoundPanel() {
           reset={DEFAULT_ENVELOPE.sustain} format={percent} onChange={(sustain) => setEnvelope({ sustain })} />
         <Knob label="release" value={envelope.release} min={0.02} max={3} scale="log" color="orange"
           reset={DEFAULT_ENVELOPE.release} format={time} onChange={(release) => setEnvelope({ release })} />
+      </div>
+    </div>
+  );
+}
+
+/** On a phone the sound has a tab of its own, with what the bar has no room for. */
+export function SoundTab() {
+  const wave = useStore((s) => s.wave);
+  const swing = useStore((s) => s.swing);
+  return (
+    <div className="sound-tab">
+      <Segmented label="Wave" value={wave} options={WAVES} onChange={setWave} />
+      <SoundPanel />
+      <div className="lvl-3">
+        <Knob label="swing" value={swing} min={0} max={1} reset={0} color="plain" format={percent} onChange={setSwing} />
       </div>
     </div>
   );

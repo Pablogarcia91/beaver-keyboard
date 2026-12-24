@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { clearDrums, loadBeat, setDrumStep, setKit } from '@/lib/actions';
 import { DRUM_KITS, DRUM_PRESETS } from '@/lib/audio/constants';
 import { hitPad, onVisual } from '@/lib/audio/transport';
@@ -9,16 +9,23 @@ import { STEPS } from '@/lib/music';
 import { showOnScreen } from '@/lib/screen';
 import { setState, useStore } from '@/lib/store';
 import type { DrumPattern } from '@/lib/types';
+import { freePointer } from '@/lib/utils';
 import { Playhead } from './playhead';
 import { Segmented } from './segmented';
 
 const KITS = DRUM_KITS.map((kit) => ({ id: kit.id, label: kit.name }));
+const HALVES = [
+  { id: '0', label: '1–8' },
+  { id: '1', label: '9–16' },
+] as const;
 const slots = [0, 1, 2, 3, 4, 5, 6, 7];
 
 const samePattern = (a: DrumPattern, b: DrumPattern) =>
   a === b || a.every((row, r) => row.every((on, step) => on === b[r][step]));
 
 export function DrumPanel() {
+  /** Phones show the bar in two halves, so the squares stay big enough to tap. */
+  const [half, setHalf] = useState<'0' | '1'>('0');
   const kitId = useStore((s) => s.kitId);
   const drums = useStore((s) => s.drums);
   const on = useStore((s) => s.drumsOn);
@@ -27,7 +34,7 @@ export function DrumPanel() {
 
   return (
     <>
-      <div className="panel-head">
+      <div className="panel-head drum-head">
         <Segmented label="Drum kit" value={kitId} options={KITS} onChange={setKit} />
         <select
           className="picker lvl-2"
@@ -57,13 +64,20 @@ export function DrumPanel() {
             </button>
           ))}
         </div>
+        <Segmented
+          label="Steps shown"
+          value={half}
+          options={HALVES}
+          onChange={setHalf}
+          className="lvl-2 halves"
+        />
         <span className="spacer" />
         <button type="button" className="text-button lvl-2" onClick={clearDrums}>
           Clear
         </button>
         <button
           type="button"
-          className="text-button"
+          className="text-button mute"
           aria-pressed={!on}
           onClick={() => setState({ drumsOn: !on })}
         >
@@ -71,14 +85,24 @@ export function DrumPanel() {
         </button>
       </div>
 
-      <div className="pads lvl-1-only">
-        {slots.map((slot) => (
-          <Pad key={slot} slot={slot} name={kit.instruments[slot].name} family={colorOf(kit.instruments[slot].id)} />
-        ))}
+      <div className="lvl-1-only pads-holder">
+        <Pads />
       </div>
 
-      <StepGrid names={kit.instruments.map((i) => i.name)} families={kit.instruments.map((i) => colorOf(i.id))} />
+      <StepGrid half={half} names={kit.instruments.map((i) => i.name)} families={kit.instruments.map((i) => colorOf(i.id))} />
     </>
+  );
+}
+
+export function Pads() {
+  const kitId = useStore((s) => s.kitId);
+  const kit = DRUM_KITS.find((k) => k.id === kitId) ?? DRUM_KITS[0];
+  return (
+    <div role="group" aria-label="Drum pads" className="pads">
+      {kit.instruments.map(({ id, name }, slot) => (
+        <Pad key={slot} slot={slot} name={name} family={colorOf(id)} />
+      ))}
+    </div>
   );
 }
 
@@ -124,7 +148,7 @@ const cellAt = (x: number, y: number) => {
   return el ? { slot: Number(el.dataset.slot), step: Number(el.dataset.step) } : null;
 };
 
-function StepGrid({ names, families }: { names: string[]; families: Color[] }) {
+function StepGrid({ half, names, families }: { half: string; names: string[]; families: Color[] }) {
   const drums = useStore((s) => s.drums);
   /** What a drag paints: the opposite of the first square touched. */
   const paint = useRef<boolean | null>(null);
@@ -142,10 +166,11 @@ function StepGrid({ names, families }: { names: string[]; families: Color[] }) {
       role="grid"
       aria-label="Drum pattern, 16 steps"
       className="steps lvl-2"
+      data-half={half}
       onPointerDown={(e) => {
         const cell = cellAt(e.clientX, e.clientY);
         if (!cell || e.button !== 0) return;
-        (e.target as Element).releasePointerCapture?.(e.pointerId);
+        freePointer(e);
         paint.current = !drums[cell.slot][cell.step];
         paintAt(e.clientX, e.clientY);
       }}

@@ -30,7 +30,7 @@ export function TransportBar() {
     <div className="transport">
       <button type="button" className="key-button play-button" data-on={playing || undefined} onClick={togglePlay}>
         {playing ? <StopIcon /> : <PlayIcon />}
-        {playing ? 'Stop' : 'Play'}
+        <span className="button-text">{playing ? 'Stop' : 'Play'}</span>
       </button>
       <button
         type="button"
@@ -41,7 +41,7 @@ export function TransportBar() {
         onClick={toggleRecording}
       >
         {recording === 'on' ? <StopIcon /> : <RecordIcon />}
-        {RECORD_LABEL[recording]}
+        <span className="button-text">{RECORD_LABEL[recording]}</span>
       </button>
       <Stepper
         label="bpm"

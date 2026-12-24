@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Doto, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { BOOT_SCRIPT } from "@/lib/boot";
@@ -49,6 +49,9 @@ export const metadata: Metadata = {
     images: ["/beaver-keyboard-thumbnail.jpeg"],
   },
 };
+
+/** Draw under the notch and home bar; the CSS keeps controls clear of them. */
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({
   children,
