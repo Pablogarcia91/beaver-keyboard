@@ -1,4 +1,8 @@
+'use client';
+
+import { connectMidi, useMidi } from '@/lib/midi';
 import { Dialog } from './dialog';
+import { MidiIcon } from './icons';
 
 const SHORTCUTS: [string[], string][] = [
   [['Z', '–', 'M'], 'White keys, lower octave'],
@@ -32,11 +36,38 @@ export function HelpDialog({ open, onClose }: { open: boolean; onClose: () => vo
           </div>
         ))}
       </dl>
+      <MidiRow />
       <ul className="tips">
         {TIPS.map((tip) => (
           <li key={tip}>{tip}</li>
         ))}
       </ul>
     </Dialog>
+  );
+}
+
+const MIDI_TEXT = {
+  off: 'Play with a MIDI keyboard connected to this computer.',
+  denied: 'The browser blocked MIDI. Allow it in the site settings, then try again.',
+  unsupported: 'This browser can’t use MIDI keyboards. Chrome, Edge and Firefox can.',
+} as const;
+
+function MidiRow() {
+  const status = useMidi((s) => s.status);
+  const inputs = useMidi((s) => s.inputs);
+  const text =
+    status === 'on' ? (inputs ? `Listening to ${inputs}.` : 'Ready. Plug in a MIDI keyboard.') : MIDI_TEXT[status];
+  return (
+    <div className="share-row">
+      <p className="dialog-text" role="status">
+        {text}
+      </p>
+      {status === 'off' || status === 'denied' ? (
+        <button type="button" className="key-button" onClick={connectMidi}>
+          <MidiIcon />
+          Connect
+        </button>
+      ) : null}
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { setBpm, setVolume, setWave, shiftOctave } from '@/lib/actions';
+import { setBpm, setSwing, setVolume, setWave, shiftOctave } from '@/lib/actions';
 import { MAX_BPM, MAX_LOOPS, MAX_OCTAVE, MIN_BPM, MIN_OCTAVE, WAVES } from '@/lib/audio/constants';
 import { togglePlay, toggleRecording } from '@/lib/audio/transport';
 import { getState, useStore } from '@/lib/store';
@@ -23,6 +23,7 @@ export function TransportBar() {
   const bpm = useStore((s) => s.bpm);
   const octave = useStore((s) => s.octave);
   const wave = useStore((s) => s.wave);
+  const swing = useStore((s) => s.swing);
   const volume = useStore((s) => s.volume);
 
   return (
@@ -62,16 +63,30 @@ export function TransportBar() {
         onStep={shiftOctave}
       />
       <Segmented label="Wave" value={wave} options={WAVES} onChange={setWave} className="lvl-2 waves" />
-      <Knob
-        label="volume"
-        value={volume}
-        min={0}
-        max={1}
-        reset={0.7}
-        color="plain"
-        format={(v) => `${Math.round(v * 100)}%`}
-        onChange={setVolume}
-      />
+      <div className="transport-knobs">
+        <div className="lvl-3">
+          <Knob
+            label="swing"
+            value={swing}
+            min={0}
+            max={1}
+            reset={0}
+            color="plain"
+            format={(v) => `${Math.round(v * 100)}%`}
+            onChange={setSwing}
+          />
+        </div>
+        <Knob
+          label="volume"
+          value={volume}
+          min={0}
+          max={1}
+          reset={0.7}
+          color="plain"
+          format={(v) => `${Math.round(v * 100)}%`}
+          onChange={setVolume}
+        />
+      </div>
     </div>
   );
 }

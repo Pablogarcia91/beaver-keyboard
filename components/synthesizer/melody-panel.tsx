@@ -1,37 +1,56 @@
 'use client';
 
-import { loadMelody } from '@/lib/actions';
+import { clearMelody, loadMelody, setMelodyLength } from '@/lib/actions';
 import { MELODY_PRESETS } from '@/lib/audio/constants';
 import { setState, useStore } from '@/lib/store';
 import type { MelodyNote } from '@/lib/types';
 import { PianoRoll } from './piano-roll';
+import { Segmented } from './segmented';
 
 const sameNotes = (a: MelodyNote[], b: MelodyNote[]) =>
   a === b ||
   (a.length === b.length &&
     a.every((n, i) => n.step === b[i].step && n.midi === b[i].midi && n.len === b[i].len));
 
+const LENGTHS = [
+  { id: '16', label: '1 bar' },
+  { id: '32', label: '2 bars' },
+] as const;
+
 export function MelodyPanel() {
   const on = useStore((s) => s.melodyOn);
-  const notes = useStore((s) => s.melody.notes);
+  const melody = useStore((s) => s.melody);
+  const tune = MELODY_PRESETS.find((p) => p.length === melody.length && sameNotes(melody.notes, p.notes));
 
   return (
     <>
       <div className="panel-head">
-        <div role="group" aria-label="Melodies" className="chips">
+        <select
+          className="picker"
+          aria-label="Melody"
+          value={tune?.id ?? ''}
+          onChange={(e) => loadMelody(e.target.value)}
+        >
+          <option value="" disabled>
+            {melody.notes.length ? 'Your melody' : 'Pick a melody'}
+          </option>
           {MELODY_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              className="chip"
-              aria-pressed={sameNotes(notes, preset.notes)}
-              onClick={() => loadMelody(preset.id)}
-            >
+            <option key={preset.id} value={preset.id}>
               {preset.name}
-            </button>
+            </option>
           ))}
-        </div>
+        </select>
+        <Segmented
+          label="Melody length"
+          value={melody.length === 32 ? '32' : '16'}
+          options={LENGTHS}
+          onChange={(length) => setMelodyLength(Number(length))}
+        />
+        <p className="panel-note">{melody.notes.length ? '' : 'Click the grid to add notes.'}</p>
         <span className="spacer" />
+        <button type="button" className="text-button" onClick={clearMelody}>
+          Clear
+        </button>
         <button
           type="button"
           className="text-button"

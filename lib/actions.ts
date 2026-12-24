@@ -3,7 +3,8 @@ import { DRUM_PRESETS, emptyDrums, MAX_BPM, MAX_OCTAVE, MELODY_PRESETS, MIN_BPM,
 import { getEngine } from './audio/transport';
 import { clamp } from './music';
 import { notify } from './notice';
-import { getState, setState } from './store';
+import { decodeSong, encodeSong } from './share';
+import { getState, setState, type State } from './store';
 import { emitTutorialEvent } from './tutorial';
 
 export const setLevel = (level: Level) => setState({ level });
@@ -92,6 +93,13 @@ export function loadMelody(id: string) {
 export const setMelodyNotes = (notes: MelodyNote[]) =>
   setState({ melody: { ...getState().melody, notes } });
 
+export function clearMelody() {
+  const { melody } = getState();
+  if (!melody.notes.length) return;
+  setMelodyNotes([]);
+  notify('Melody cleared', { label: 'Undo', run: () => setState({ melody }) });
+}
+
 export function setMelodyLength(length: number) {
   const { melody } = getState();
   setState({ melody: { ...melody, length } });
@@ -112,3 +120,48 @@ export function deleteLoop(id: string) {
   });
 }
 
+
+/** Copy a link to the current song, or hand it to the phone's share sheet. */
+export async function shareSong(): Promise<boolean> {
+  const url = `${location.origin}${location.pathname}#${encodeSong(getState())}`;
+  try {
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      await navigator.share({ title: 'Beaver Keyboard', url });
+    } else {
+      await navigator.clipboard.writeText(url);
+    }
+    return true;
+  } catch (error) {
+    // Closing the share sheet is not a failure.
+    if (!(error instanceof DOMException && error.name === 'AbortError')) {
+      notify('The link couldn’t be copied. Check that this site may use the clipboard.');
+    }
+    return false;
+  }
+}
+
+/** Load the song in the address bar, keeping a way back to the player's own. */
+export function openSharedSong() {
+  const code = location.hash.slice(1);
+  if (!code) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  const song = decodeSong(code);
+  if (!song) return notify('That link is damaged, so there was nothing to load.');
+  const { bpm, swing, octave, kitId, wave, envelope, effects, drums, drumsOn, melody, melodyOn, loops } =
+    getState();
+  const own = { bpm, swing, octave, kitId, wave, envelope, effects, drums, drumsOn, melody, melodyOn, loops };
+  const apply = (state: Partial<State>) => {
+    setState(state);
+    const now = getState();
+    getEngine()?.setEffects(now.effects);
+    getEngine()?.setTempo(now.bpm);
+  };
+  apply({
+    ...song,
+    drumsOn: true,
+    melodyOn: true,
+    // Your own loops would play on top; keep them, but quiet.
+    loops: loops.map((l) => ({ ...l, on: false })),
+  });
+  notify('Shared song loaded. Press Play.', { label: 'Back to mine', run: () => apply(own) });
+}

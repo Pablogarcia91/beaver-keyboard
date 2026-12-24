@@ -1,9 +1,11 @@
 'use client';
 
 import { deleteLoop, toggleLoop } from '@/lib/actions';
+import { downloadLoop } from '@/lib/audio/render';
 import { STEPS } from '@/lib/music';
 import { setState, useStore } from '@/lib/store';
 import type { Loop } from '@/lib/types';
+import { DownloadButton } from './download-button';
 import { TrashIcon } from './icons';
 
 export function LoopsPanel() {
@@ -50,6 +52,11 @@ function LoopRow({ loop }: { loop: Loop }) {
         <span className="loop-bars">{loop.bars === 1 ? '1 bar' : `${loop.bars} bars`}</span>
       </button>
       <LoopPicture loop={loop} />
+      <DownloadButton
+        className="icon-button"
+        label={`Download ${loop.name} as WAV`}
+        onDownload={() => downloadLoop(loop)}
+      />
       <button
         type="button"
         className="icon-button"

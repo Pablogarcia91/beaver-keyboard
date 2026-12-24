@@ -194,6 +194,14 @@ export function hitPad(slot: number, velocity = 0.8) {
   emitTutorialEvent('drum-hit');
 }
 
+/** Let someone hear a note they are drawing. It never ends up in a take. */
+export function preview(midi: number) {
+  const s = getState();
+  wakeAudio().playNote(midi, s.wave, s.envelope, { velocity: 0.6 }).release(clockTime() + 0.16);
+}
+
+const clockTime = () => context?.currentTime ?? 0;
+
 /* ---------- Recording ---------- */
 
 interface Take {

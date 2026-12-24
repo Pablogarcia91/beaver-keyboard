@@ -1,5 +1,6 @@
 import { LEVEL_KEY } from './boot';
 import { createStore } from './create-store';
+import { PADS, STEPS } from './music';
 import type { DrumPattern, Effects, Envelope, Level, Loop, Melody, Wave } from './types';
 import { DEFAULT_EFFECTS, DEFAULT_ENVELOPE, DRUM_PRESETS } from './audio/constants';
 
@@ -61,6 +62,11 @@ const initial: State = {
   active: new Set(),
 };
 
+const isPattern = (drums: unknown): drums is DrumPattern =>
+  Array.isArray(drums) &&
+  drums.length === PADS &&
+  drums.every((row) => Array.isArray(row) && row.length === STEPS);
+
 function load(): State {
   try {
     const saved = JSON.parse(localStorage.getItem(SONG_KEY) ?? '{}');
@@ -71,6 +77,9 @@ function load(): State {
         Object.assign(state, { [key]: saved[key] });
       }
     }
+    if (!isPattern(state.drums)) state.drums = initial.drums;
+    if (!Array.isArray(state.melody.notes)) state.melody = initial.melody;
+    if (!Array.isArray(state.loops)) state.loops = [];
     if (level === 'basic' || level === 'intermediate' || level === 'expert') state.level = level;
     return state;
   } catch {

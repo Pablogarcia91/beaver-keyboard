@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useKeyboardInput } from '@/hooks/use-keyboard-input';
-import { setLevel } from '@/lib/actions';
+import { openSharedSong, setLevel } from '@/lib/actions';
 import { useStore } from '@/lib/store';
 import { toggleTheme, useTheme } from '@/lib/theme';
 import { startTutorial, useTutorial } from '@/lib/tutorial';
@@ -15,6 +15,7 @@ import { MelodyPanel } from './melody-panel';
 import { NoticeBar } from './notice';
 import { Screen } from './screen';
 import { Segmented } from './segmented';
+import { ShareDialog } from './share-dialog';
 import { SoundPanel } from './sound-panel';
 import { TransportBar } from './transport-bar';
 import { Tutorial } from './tutorial';
@@ -36,6 +37,7 @@ export function Synthesizer() {
   const level = useStore((s) => s.level);
   const theme = useTheme();
   const touring = useTutorial((t) => t.phase === 'active');
+  const [shareOpen, setShareOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [chosen, setPanel] = useState<Panel>('drums');
   useKeyboardInput(() => setHelpOpen((open) => !open));
@@ -45,6 +47,13 @@ export function Synthesizer() {
   useEffect(() => {
     document.documentElement.dataset.level = level;
   }, [level]);
+
+  // A shared link works on arrival and when pasted into an open tab.
+  useEffect(() => {
+    openSharedSong();
+    window.addEventListener('hashchange', openSharedSong);
+    return () => window.removeEventListener('hashchange', openSharedSong);
+  }, []);
 
   const hidden = level === 'basic' || (level === 'intermediate' && chosen === 'melody');
   const panel = hidden ? 'drums' : chosen;
@@ -62,6 +71,9 @@ export function Synthesizer() {
               Tour
             </button>
           )}
+          <button type="button" className="text-button" onClick={() => setShareOpen(true)}>
+            Share
+          </button>
           <button type="button" className="text-button" onClick={() => setHelpOpen(true)}>
             Shortcuts
           </button>
@@ -100,6 +112,7 @@ export function Synthesizer() {
       </main>
 
       <Tutorial />
+      <ShareDialog open={shareOpen} onClose={() => setShareOpen(false)} />
       <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
       <NoticeBar />
     </div>
