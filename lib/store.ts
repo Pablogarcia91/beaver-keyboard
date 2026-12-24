@@ -1,7 +1,7 @@
 import { LEVEL_KEY } from './boot';
 import { createStore } from './create-store';
 import type { DrumPattern, Effects, Envelope, Level, Loop, Melody, Wave } from './types';
-import { DEFAULT_EFFECTS, DEFAULT_ENVELOPE, emptyDrums } from './audio/constants';
+import { DEFAULT_EFFECTS, DEFAULT_ENVELOPE, DRUM_PRESETS } from './audio/constants';
 
 export type Recording = 'off' | 'armed' | 'on' | 'closing';
 
@@ -37,11 +37,14 @@ const SAVED = [
 
 const SONG_KEY = 'beaver-keyboard-song-v2';
 
+/** Something to press Play on the first time. */
+const firstBeat = DRUM_PRESETS.find((p) => p.id === 'hip-hop') ?? DRUM_PRESETS[0];
+
 const initial: State = {
-  bpm: 120,
+  bpm: firstBeat.bpm,
   swing: 0,
-  kitId: '808',
-  drums: emptyDrums(),
+  kitId: firstBeat.kitId,
+  drums: firstBeat.pattern,
   drumsOn: true,
   melody: { length: 16, notes: [] },
   melodyOn: true,

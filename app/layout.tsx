@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Doto, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { BOOT_SCRIPT } from "@/lib/boot";
 
@@ -13,7 +13,18 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/** Dot-matrix numerals for the screen readout. */
+const doto = Doto({
+  variable: "--font-doto",
+  weight: "800",
+  subsets: ["latin"],
+});
+
+/** Vercel sets the production domain at build time; locally it is the dev server. */
+const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(site ? `https://${site}` : "http://localhost:3000"),
   title: "Beaver Keyboard",
   description: "Digital synthesizer free. Let's create some cool vibes ;)",
   icons: {
@@ -50,7 +61,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${doto.variable} antialiased`}
       >
         {children}
       </body>

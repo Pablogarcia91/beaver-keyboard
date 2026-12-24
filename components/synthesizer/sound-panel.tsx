@@ -2,8 +2,18 @@
 
 import { setEffects, setEnvelope } from '@/lib/actions';
 import { DEFAULT_EFFECTS, DEFAULT_ENVELOPE } from '@/lib/audio/constants';
+import { showOnScreen } from '@/lib/screen';
 import { useStore } from '@/lib/store';
 import { Knob } from './knob';
+
+/** Any contact with a group brings its picture up on the screen. */
+const shows = (view: 'tone' | 'shape') => ({
+  onPointerDown: () => showOnScreen(view),
+  onPointerMove: (e: React.PointerEvent) => {
+    if (e.buttons) showOnScreen(view);
+  },
+  onKeyDown: () => showOnScreen(view),
+});
 
 const percent = (v: number) => `${Math.round(v * 100)}%`;
 const hertz = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)} kHz` : `${Math.round(v)} Hz`);
@@ -18,15 +28,17 @@ export function SoundPanel() {
 
   return (
     <div className="sound">
-      <div role="group" aria-label="Tone" className="knob-row">
+      <div role="group" aria-label="Tone" className="knob-row" {...shows('tone')}>
         <Knob label="filter" value={effects.cutoff} min={60} max={16000} scale="log" color="blue"
           reset={DEFAULT_EFFECTS.cutoff} format={hertz} onChange={(cutoff) => setEffects({ cutoff })} />
         <Knob label="reso" name="resonance" value={effects.resonance} min={0} max={20} color="green"
           reset={DEFAULT_EFFECTS.resonance} format={(v) => v.toFixed(1)} onChange={(resonance) => setEffects({ resonance })} />
         <Knob label="delay" value={effects.delay} min={0} max={1} color="white"
           reset={DEFAULT_EFFECTS.delay} format={percent} onChange={(delay) => setEffects({ delay })} />
+        <Knob label="reverb" value={effects.reverb} min={0} max={1} color="orange"
+          reset={DEFAULT_EFFECTS.reverb} format={percent} onChange={(reverb) => setEffects({ reverb })} />
       </div>
-      <div role="group" aria-label="Shape" className="knob-row">
+      <div role="group" aria-label="Shape" className="knob-row" {...shows('shape')}>
         <Knob label="attack" value={envelope.attack} min={0.005} max={2} scale="log" color="blue"
           reset={DEFAULT_ENVELOPE.attack} format={time} onChange={(attack) => setEnvelope({ attack })} />
         <Knob label="decay" value={envelope.decay} min={0.005} max={2} scale="log" color="green"

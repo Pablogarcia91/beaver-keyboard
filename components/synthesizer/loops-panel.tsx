@@ -14,6 +14,7 @@ export function LoopsPanel() {
     <>
       <div className="panel-head">
         <p className="panel-note">Loops record what you play by hand, on top of the beat.</p>
+        <span className="spacer" />
         <button
           type="button"
           className="text-button"

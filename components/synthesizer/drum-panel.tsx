@@ -4,49 +4,60 @@ import { memo, useEffect, useRef } from 'react';
 import { clearDrums, loadBeat, setDrumStep, setKit } from '@/lib/actions';
 import { DRUM_KITS, DRUM_PRESETS } from '@/lib/audio/constants';
 import { hitPad, onVisual } from '@/lib/audio/transport';
+import { colorOf, type Color } from '@/lib/drum-families';
 import { STEPS } from '@/lib/music';
+import { showOnScreen } from '@/lib/screen';
 import { setState, useStore } from '@/lib/store';
+import type { DrumPattern } from '@/lib/types';
 import { Playhead } from './playhead';
 import { Segmented } from './segmented';
 
 const KITS = DRUM_KITS.map((kit) => ({ id: kit.id, label: kit.name }));
 const slots = [0, 1, 2, 3, 4, 5, 6, 7];
 
-/** Kicks orange, snares and claps white, cymbals blue, everything else green. */
-const FAMILY: Record<string, string> = {
-  kick: 'orange',
-  snare: 'white',
-  clap: 'white',
-  rim: 'white',
-  'hihat-closed': 'blue',
-  'hihat-open': 'blue',
-  ride: 'blue',
-  crash: 'blue',
-};
+const samePattern = (a: DrumPattern, b: DrumPattern) =>
+  a === b || a.every((row, r) => row.every((on, step) => on === b[r][step]));
 
 export function DrumPanel() {
   const kitId = useStore((s) => s.kitId);
   const drums = useStore((s) => s.drums);
   const on = useStore((s) => s.drumsOn);
   const kit = DRUM_KITS.find((k) => k.id === kitId) ?? DRUM_KITS[0];
+  const beat = DRUM_PRESETS.find((p) => samePattern(p.pattern, drums));
 
   return (
     <>
       <div className="panel-head">
         <Segmented label="Drum kit" value={kitId} options={KITS} onChange={setKit} />
-        <div role="group" aria-label="Beats" className="chips">
+        <select
+          className="picker lvl-2"
+          aria-label="Beat"
+          value={beat?.id ?? ''}
+          onChange={(e) => loadBeat(e.target.value)}
+        >
+          <option value="" disabled>
+            {drums.some((row) => row.includes(true)) ? 'Your beat' : 'Pick a beat'}
+          </option>
+          {DRUM_PRESETS.map((preset) => (
+            <option key={preset.id} value={preset.id}>
+              {preset.name}
+            </option>
+          ))}
+        </select>
+        <div role="group" aria-label="Beats" className="chips lvl-1-only">
           {DRUM_PRESETS.map((preset) => (
             <button
               key={preset.id}
               type="button"
               className="chip"
-              aria-pressed={drums === preset.pattern}
+              aria-pressed={beat === preset}
               onClick={() => loadBeat(preset.id)}
             >
               {preset.name}
             </button>
           ))}
         </div>
+        <span className="spacer" />
         <button type="button" className="text-button lvl-2" onClick={clearDrums}>
           Clear
         </button>
@@ -62,16 +73,16 @@ export function DrumPanel() {
 
       <div className="pads lvl-1-only">
         {slots.map((slot) => (
-          <Pad key={slot} slot={slot} name={kit.instruments[slot].name} family={FAMILY[kit.instruments[slot].id]} />
+          <Pad key={slot} slot={slot} name={kit.instruments[slot].name} family={colorOf(kit.instruments[slot].id)} />
         ))}
       </div>
 
-      <StepGrid names={kit.instruments.map((i) => i.name)} families={kit.instruments.map((i) => FAMILY[i.id])} />
+      <StepGrid names={kit.instruments.map((i) => i.name)} families={kit.instruments.map((i) => colorOf(i.id))} />
     </>
   );
 }
 
-function Pad({ slot, name, family = 'green' }: { slot: number; name: string; family?: string }) {
+function Pad({ slot, name, family }: { slot: number; name: string; family: Color }) {
   const ref = useRef<HTMLButtonElement>(null);
 
   // Light up whether it was hit by hand or by the sequencer.
@@ -113,14 +124,17 @@ const cellAt = (x: number, y: number) => {
   return el ? { slot: Number(el.dataset.slot), step: Number(el.dataset.step) } : null;
 };
 
-function StepGrid({ names, families }: { names: string[]; families: (string | undefined)[] }) {
+function StepGrid({ names, families }: { names: string[]; families: Color[] }) {
   const drums = useStore((s) => s.drums);
   /** What a drag paints: the opposite of the first square touched. */
   const paint = useRef<boolean | null>(null);
 
   const paintAt = (x: number, y: number) => {
     const cell = cellAt(x, y);
-    if (cell && paint.current !== null) setDrumStep(cell.slot, cell.step, paint.current);
+    if (cell && paint.current !== null) {
+      setDrumStep(cell.slot, cell.step, paint.current);
+      showOnScreen('beat');
+    }
   };
 
   return (
@@ -172,12 +186,12 @@ function StepGrid({ names, families }: { names: string[]; families: (string | un
 const StepRow = memo(function StepRow({
   slot,
   name,
-  family = 'green',
+  family,
   row,
 }: {
   slot: number;
   name: string;
-  family?: string;
+  family: Color;
   row: boolean[];
 }) {
   return (

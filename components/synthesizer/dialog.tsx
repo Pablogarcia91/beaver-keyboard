@@ -26,7 +26,10 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
       ref={ref}
       className="dialog"
       aria-label={title}
-      onClose={onClose}
+      // Also fires when we close it ourselves; only Escape is news.
+      onClose={() => {
+        if (open) onClose();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose(); // the backdrop
       }}
