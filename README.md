@@ -3,6 +3,8 @@
 A small synthesizer for the browser, inspired by the OP-1: two octaves of keys, a drum
 machine, a melody editor, a looper, and a beaver who listens.
 
+![Beaver Keyboard in its dark theme, in Expert](public/beaver-keyboard-thumbnail.jpeg)
+
 ## Run it
 
 ```bash

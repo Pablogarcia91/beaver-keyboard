@@ -23,30 +23,19 @@ const doto = Doto({
 /** Vercel sets the production domain at build time; locally it is the dev server. */
 const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
+/** Icons and the sharing image are the files beside this one: Next adds their tags. */
 export const metadata: Metadata = {
   metadataBase: new URL(site ? `https://${site}` : "http://localhost:3000"),
   title: "Beaver Keyboard",
   description: "Digital synthesizer free. Let's create some cool vibes ;)",
-  icons: {
-    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎹</text></svg>",
-  },
   openGraph: {
     title: "Beaver Keyboard",
     description: "Digital synthesizer free. Let's create some cool vibes ;)",
-    images: [
-      {
-        url: "/beaver-keyboard-thumbnail.jpeg",
-        width: 1200,
-        height: 630,
-        alt: "Beaver Keyboard - Digital Synthesizer",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Beaver Keyboard",
     description: "Digital synthesizer free. Let's create some cool vibes ;)",
-    images: ["/beaver-keyboard-thumbnail.jpeg"],
   },
 };
 
